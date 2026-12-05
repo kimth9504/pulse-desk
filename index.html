@@ -1362,7 +1362,7 @@ function tick(){
 }
 
 /* ---------- 공통: 시스템·API 연결 ---------- */
-const ERRK=["open_error","close_error","add_error","open_blocked","open_nostop_close","stop_error","kospi_error","reconcile_error","reconcile_orphan"];
+const ERRK=["open_error","close_error","add_error","open_blocked","open_nostop_close","stop_error","kospi_error","reconcile_error","reconcile_orphan","kospi_mismatch","kospi_blocked"];
 function ago(iso){if(!iso)return"—";const m=(Date.now()-new Date(iso))/6e4;return m<60?Math.round(m)+"분 전":m<1440?(m/60).toFixed(1)+"시간 전":(m/1440).toFixed(1)+"일 전"}
 function renderSystem(){
  const C=D.crypto||{},K=D.kospi||{},cc=C.conn||{},kc=K.conn||{};
@@ -1551,7 +1551,11 @@ function line(r){const t=(r.ts||"").slice(5,16).replace("T"," ");let k=r.kind,tx
  else if(r.act==="stop"){tag="stop";txt=`${r.symbol||""} 예약 손절 ${({new:"신규 등록",trail:"손절선 올림",qty:"수량 변경 재등록"})[k]||k} → ${fmt(r.trigger)} · ${r.why||""}`;k="STOP"}
  else if(k==="stop_skip")txt=`${r.symbol||""} 예약 손절 건너뜀 · ${r.why||""}`;
  else if(/^reconcile/.test(k)&&!ERRK.includes(k)){tag="cycle";txt=`거래소 대조 · ${r.symbol||""} ${r.why||r.note||""}`}
- else if(k==="kospi"){tag=r.act==="open"?"buy":"sell";k=r.act==="open"?"BUY":"SELL";txt=`${r.name} ${r.qty}주 @ ${won(r.price)} · ${r.why}`}
+ else if(k==="kospi"){tag=r.act==="open"?"buy":"sell";k=r.act==="open"?"BUY":"SELL";txt=`${r.name} ${r.qty}주 @ ${won(r.price)}${r.filled?" 체결":""} · ${r.why}`}
+ else if(k==="kospi_order"){tag="cycle";k="주문";txt=`${r.name} ${r.act==="open"?"매수":"매도"} ${r.qty}주 접수 · 체결 대기 (기준 ${won(r.price)})`}
+ else if(k==="kospi_unfilled"){tag="err";k="미체결";txt=`${r.name||r.code} ${r.side==="buy"?"매수":"매도"} ${r.unfilled}/${r.qty}주 미체결 · ${r.why||""}`}
+ else if(k==="kospi_buy_deferred"){tag="cycle";k="매수 연기";txt=`${(r.names||[]).join(", ")} · ${r.why||""}`}
+ else if(k==="kospi_mismatch"){tag="err";k="장부 불일치";txt=(r.diffs||[]).map(d=>`${d.name} 장부 ${d.book}주·계좌 ${d.account}주`).join(", ")}
  else if(ERRK.includes(k)||/_error$/.test(k)){tag="err";txt=`${r.symbol||""} ${r.error||r.why||""}`}
  else txt=JSON.stringify(r).slice(0,120);
  return `<div><span class="t">${esc(t)}</span><span class="tag ${tag}">${esc(String(k).toUpperCase())}</span>${esc(txt)}${r.dry_run?' <span class="dim">(dry)</span>':""}</div>`}
@@ -1603,7 +1607,7 @@ function renderKospi(){
   <tr><td>매수 대상</td><td>${tg.length?tg.map(c=>`<span class="g">${esc(nm(c))}</span>`).join(", "):'<span class="dim">없음</span>'}</td></tr>
   <tr><td>이번 주문</td><td>${acts.length?acts.map(a=>`${a.act==="open"?'<span class="g">매수</span>':'<span class="r">매도</span>'} ${esc(a.name||a.code)} ${a.qty}주`).join("<br>"):'<span class="dim">없음</span>'}</td></tr></table>`;
  $("#plNow").innerHTML=`지금: <b class="${acts.length?"g":"y"}">${acts.length?"주문 "+acts.length+"건":"이번 주문 없음"}</b> · 교체까지 ${K.countdown==null?"—":K.countdown+"거래일"}`;
- renderTape("#kTape",(D.tape||[]).filter(r=>r.kind==="kospi"));
+ renderTape("#kTape",(D.tape||[]).filter(r=>/^kospi/.test(r.kind||"")));
 }
 
 /* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- *//* ---------- 그리기(애니메이션) ---------- */
