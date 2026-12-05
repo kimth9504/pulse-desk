@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#12304a"/><stop offset=".55" stop-color="#08101c"/><stop offset="1" stop-color="#05070d"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2e4d"/><stop offset="1" stop-color="#0c1526"/></linearGradient>
+    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="none" stroke="#2ef2a0" stroke-width="36" stroke-linecap="round" filter="url(#gl)">
+    <path d="M150 200 C100 188 80 140 104 92"/><path d="M362 200 C412 188 432 140 408 92"/>
+  </g>
+  <path d="M84 236 L140 220 L140 280 Z" fill="#1a2a44" stroke="#46d9ff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M428 236 L372 220 L372 280 Z" fill="#1a2a44" stroke="#46d9ff" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="120" y="160" width="272" height="280" rx="110" fill="url(#metal)" stroke="#46d9ff" stroke-width="10"/>
+  <g filter="url(#gl)"><circle cx="200" cy="262" r="26" fill="#46d9ff"/><circle cx="312" cy="262" r="26" fill="#46d9ff"/></g>
+  <circle cx="208" cy="254" r="9" fill="#e9fbff"/><circle cx="320" cy="254" r="9" fill="#e9fbff"/>
+  <path d="M174 222 l44 12 M338 222 l-44 12" stroke="#2ef2a0" stroke-width="10" stroke-linecap="round"/>
+  <rect x="176" y="320" width="160" height="88" rx="44" fill="#0a1220" stroke="#243450" stroke-width="6"/>
+  <g fill="#2ef2a0"><rect x="212" y="350" width="22" height="30" rx="6"/><rect x="278" y="342" width="22" height="38" rx="6"/></g>
+  <circle cx="256" cy="420" r="22" fill="none" stroke="#ffb547" stroke-width="8"/>
+</svg>
