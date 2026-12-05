@@ -536,6 +536,13 @@ footer b{color:var(--muted); font-weight:600}
 @media (max-width:640px){
   #p-0{padding:8px 8px 10px;border-radius:14px}
   #p-0 .grid{gap:6px}
+  #p-0 .p .role{display:none}
+  #p-0 .p .h{cursor:pointer;user-select:none}
+  #p-0 .p.mfold > :not(.h):not(.now){display:none!important}
+  #p-0 .p.mfold .now{margin-top:2px}
+  #p-0 .p .h::after{content:"▾";margin-left:6px;font-size:10px;color:var(--pdd)}
+  #p-0 .p.mfold .h::after{content:"▸"}
+  #p-0 .mfold-all{display:inline-flex!important}
   #p-0 .big{font-size:23px}
   #p-0 .k3{grid-template-columns:1fr}
   #p-0 .k3 canvas{height:56px}
@@ -545,6 +552,12 @@ footer b{color:var(--muted); font-weight:600}
   #p-0 .pdprompt{margin-left:0}
   #p-0 .tk .gr{grid-template-columns:repeat(2,1fr)}
   #p-0 .stat4 b{font-size:13px}
+}
+#p-0 .mfold-all{
+  display:none;margin-left:auto;align-items:center;gap:4px;
+  font:700 10.5px var(--sans);color:#bff8dd;
+  border:1px solid rgba(57,255,156,.38);border-radius:7px;
+  padding:5px 9px;background:rgba(57,255,156,.08);cursor:pointer;
 }
 @media (prefers-reduced-motion:reduce){#p-0 *{animation:none!important;transition:none!important}}
 
@@ -1032,6 +1045,7 @@ footer b{color:var(--muted); font-weight:600}
         <button id="pd-tabCryptoReal" class="real" type="button" aria-pressed="false" data-book="real" data-mkt="crypto">코인 실투자</button>
         <button id="pd-tabKospiReal" class="real" type="button" aria-pressed="false" data-book="real" data-mkt="kospi">국내 실투자</button>
       </div>
+      <button id="pd-mfoldAll" class="mfold-all" type="button">전체 펼치기</button>
       <canvas id="pd-hb" height="22" aria-hidden="true"></canvas>
     </div>
     <div class="pdmeta">
@@ -1818,6 +1832,47 @@ function renderLedger(){
 });
 
 function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();}
+
+/* ---------- 모바일 요약 접기/펼치기 (<=640px) ---------- */
+(function initMobileFold(){
+  const FOLD_NOS=new Set(["00","03","05","06","08","09","10","11"]);
+  const mq=window.matchMedia("(max-width:640px)");
+  const btn=byId("mfoldAll");
+  function syncBtn(){
+    if(!btn)return;
+    const folded=document.querySelectorAll("#p-0 .p.mfold").length>0;
+    btn.textContent=folded?"전체 펼치기":"요약 보기";
+  }
+  function applyDefault(){
+    document.querySelectorAll("#p-0 .p").forEach(p=>{
+      const no=(p.querySelector(".h .no")||{}).textContent||"";
+      if(mq.matches && FOLD_NOS.has(no.trim()))p.classList.add("mfold");
+      else p.classList.remove("mfold");
+    });
+    syncBtn();
+  }
+  document.querySelectorAll("#p-0 .p .h").forEach(h=>{
+    h.addEventListener("click",e=>{
+      if(!mq.matches || e.target.closest("button,a,input,select"))return;
+      const p=h.closest(".p");if(!p)return;
+      p.classList.toggle("mfold");
+      syncBtn();
+      renderAll();
+    });
+  });
+  if(btn)btn.addEventListener("click",()=>{
+    const anyFolded=document.querySelectorAll("#p-0 .p.mfold").length>0;
+    document.querySelectorAll("#p-0 .p").forEach(p=>{
+      const no=(p.querySelector(".h .no")||{}).textContent||"";
+      if(anyFolded)p.classList.remove("mfold");
+      else if(FOLD_NOS.has(no.trim()))p.classList.add("mfold");
+    });
+    syncBtn();
+    renderAll();
+  });
+  applyDefault();
+  if(mq.addEventListener)mq.addEventListener("change",()=>{applyDefault();renderAll();});
+})();
 
 /* ---------- 애니메이션 루프: 화면 밖·백그라운드에서는 멈춘다 ---------- */
 let RAF=0,RUNNING=false,LASTT=0,LASTD=0;
