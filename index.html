@@ -1204,6 +1204,7 @@ const MMR=0.005;               // 유지증거금률(봇 config 기준) — 청�
 let D=null,SRC="real",SEL="BTC",SIDE=null,T=0,VIEW="crypto",LK_FILTER="all",LEDGER_META={};
 let TF="4h";                    // PRICE TAPE 시간대: "1h" · "4h"(기본) · "1d"
 const TF_LABEL={"1h":"1시간","4h":"4시간","1d":"일봉"};
+const TF_UNIT={"1h":"1시간봉","4h":"4시간봉","1d":"일봉"};
 const TF_SPAN={"1h":"7일","4h":"15일","1d":"240일"};
 /* 시간대별 봉 묶음 — 없으면 4시간은 기존 spark 로, 나머지는 null(기록 없음) */
 function sparkOf(S,tf){if(!S)return null;const sp=(S.sparks&&S.sparks[tf])||(tf==="4h"?S.spark:null);return sp&&Array.isArray(sp.close)&&sp.close.length?sp:null}
@@ -1434,8 +1435,8 @@ function renderCrypto(){
   b.addEventListener("click",()=>{TF=b.dataset.tf;renderAll();if(VIEW==="kospi")drawKospi();else drawCrypto()})});
  const lg=$("#tapeLegend");if(lg)lg.style.display=TF==="4h"?"":"none";
  const spT=sparkOf(S,TF);
- const tfNote=S?(!spT?` · <b class="y">${TF_LABEL[TF]} 봉 기록 없음</b>`:(()=>{const c=spT.close,a=c.length,f=c[0],l=c[a-1];
-   return ` · ${TF_LABEL[TF]}봉 ${a}개 · ${TF_SPAN[TF]} <b class="${cls(f?(l/f-1)*100:null)}">${sgn(f?(l/f-1)*100:null)}</b>`})()):"";
+ const tfNote=S?(!spT?` · <b class="y">${TF_UNIT[TF]} 기록 없음</b>`:(()=>{const c=spT.close,a=c.length,f=c[0],l=c[a-1];
+   return ` · ${TF_UNIT[TF]} ${a}개 · ${TF_SPAN[TF]} <b class="${cls(f?(l/f-1)*100:null)}">${sgn(f?(l/f-1)*100:null)}</b>`})()):"";
  $("#tNow").innerHTML=S?`지금: ${S.symbol} 종가 <b>${fmt(S.close)}</b> · 4h 국면 <b>${({up:"상승",down:"하락",range:"횡보"})[S.trend]||S.trend}</b>`+tfNote+(S.position?` · ${S.position.side==="long"?"롱":"숏"} 보유 ${sgn(S.position.pnl_pct)} · 봇 손절 ${fmt(S.position.stop)}`:""):`지금: <b class="y">종목별 시세·조건 기록 없음</b> — 봇이 dashboard.json을 남기는 다음 사이클부터`;
  // 05 checks
  const side=sideOf(S);
@@ -1583,14 +1584,14 @@ function drawCrypto(){
  {const {x,w,h}=cv("cTape");hgrid(x,w,h,5);const S=syms.find(s=>s.symbol===SEL);const sp=sparkOf(S,TF);
   if(!S||!sp){x.fillStyle=COL.d;x.font="11px monospace";
    x.fillText(!S?"차트 기록 없음 — 봇이 dashboard.json을 남기는 다음 사이클부터"
-     :`${TF_LABEL[TF]} 봉 기록이 아직 없습니다 — 봇이 남기는 다음 사이클에 채워집니다`,10,h/2)}
+     :`${TF_UNIT[TF]} 기록이 아직 없습니다 — 봇이 남기는 다음 사이클에 채워집니다`,10,h/2)}
   else{const n=sp.close.length,p=S.position;const arr=v=>Array.isArray(v)?v:[],dn=Math.max(1,n-1);
    const all=[...sp.close,...arr(sp.dch_up),...arr(sp.dch_lo),...arr(sp.ema200),p&&p.stop,p&&p.exch_stop_price,p&&p.entry].filter(v=>v!=null);
    const lo=Math.min(...all)*.997,hi=Math.max(...all)*1.003,PADR=78,X=i=>i/dn*(w-PADR),Y=v=>h-6-(v-lo)/(hi-lo||1)*(h-12);
    if(arr(sp.dch_up).length){path(x,arr(sp.dch_up),X,Y,COL.g,1.2);path(x,arr(sp.dch_lo),X,Y,COL.r,1.2);path(x,arr(sp.ema200),X,Y,COL.y,1.2)}
    const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(63,216,255,.18)");gr.addColorStop(1,"rgba(63,216,255,0)");x.fillStyle=gr;x.beginPath();x.moveTo(X(0),h);sp.close.forEach((v,i)=>x.lineTo(X(i),Y(v)));x.lineTo(X(n-1),h);x.fill();
    path(x,sp.close,X,Y,"#e6f6f8",1.6);
-   if(TF!=="4h"){x.fillStyle=COL.d;x.font="9px monospace";x.fillText(TF_LABEL[TF]+" 종가 "+n+"봉",4,11)}
+   if(TF!=="4h"){x.fillStyle=COL.d;x.font="9px monospace";x.fillText(TF_UNIT[TF]+" 종가 "+n+"개",4,11)}
    if(p){hline(x,w,Y(p.entry),"#9fb",null,[1,0]);x.fillStyle="#9fb";x.font="9px monospace";x.fillText("진입 "+fmt(p.entry),4,Y(p.entry)-3);
     if(p.stop)hline(x,w,Y(p.stop),COL.c,"봇손절 "+fmt(p.stop,0),[5,3]);if(p.exch_stop_price)hline(x,w,Y(p.exch_stop_price),COL.m,"거래소 "+fmt(p.exch_stop_price,0),[2,3])}
    const last=sp.close[n-1],ly=Y(last);const k=(T%30)/30;x.strokeStyle="rgba(57,255,156,"+(0.6-0.5*k)+")";x.beginPath();x.arc(X(n-1),ly,3+k*10,0,7);x.stroke();x.fillStyle=COL.g;x.beginPath();x.arc(X(n-1),ly,3,0,7);x.fill();
