@@ -1005,7 +1005,7 @@ footer b{color:var(--muted); font-weight:600}
       </article>
 
     </div>
-    <p class="qs-foot">봇 상태 출처 <code>data.enc</code> · 연결 기록 <span id="qsSrc">복호화 대기</span> · 값은 봇이 남긴 그대로, 없으면 <b>—</b></p>
+    <p class="qs-foot">봇 상태 출처 <code>data.enc</code> · <span id="qsSrc">복호화 대기</span> · 값은 봇이 남긴 그대로, 없으면 <b>—</b></p>
   </section>
 <main>
   <section class="panel on" id="p-0" role="tabpanel" aria-label="PULSE DESK 실시간 판단 화면">
@@ -1848,7 +1848,7 @@ function applyBundle(payload){
   const ban=$("#banner");
   if(ban){
     ban.style.display="block";
-    ban.innerHTML="<b>🔒 암호화 장부</b> — GitHub에는 암호문(<span class=\"mono\">data.enc</span>)만 있습니다. 평문은 이 브라우저 안에서만 만들어졌고, 비밀번호는 어디에도 저장되지 않습니다.";
+    ban.innerHTML="<b>🔒 암호화 장부</b> — GitHub에는 암호문(<span class=\"mono\">data.enc</span>)만 있고, 평문은 이 브라우저에서만 복호화됩니다.";
   }
 
   const syms=(D.crypto&&D.crypto.symbols)||[];
@@ -1906,7 +1906,7 @@ function paintQS(){
     if(m){m.textContent=mode;m.classList.toggle("is-live",!!(b&&b.dry_run===false));}
   }
   const src=byId("qsSrc");
-  if(src)src.textContent="암호화 장부의 연결 기록";
+  if(src)src.textContent="복호화된 연결 기록";
 }
 
 /* ---------- 잠금 화면 ---------- */
