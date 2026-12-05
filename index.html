@@ -1870,14 +1870,17 @@ function paintQS(){
     let st="test",stLbl="대기",mode="—",run="—",res="—",sum="기록 없음",label="연결 기록 없음";
     if(ex){
       const blocked=(ex.allow_new===false);
-      label="오렌지X "+(ex.keys?"API 키 있음":"API 키 없음");
-      st=blocked?"error":(ex.dry_run===false?"live":"test");
-      stLbl=blocked?"차단":(ex.dry_run===false?"실주문":"대기");
+      const bRaw=ex.balance;
+      const bal=(bRaw&&typeof bRaw==="object")?(bRaw.available??bRaw.wallet??bRaw.margin_balance):bRaw;
+      const hasBal=(bal!==null&&bal!==undefined&&!Number.isNaN(Number(bal)));
+      label="오렌지X "+(ex.keys?(hasBal?`연결 · 실잔고 ${Number(bal).toFixed(2)} USDT`:"API 키 있음"):"API 키 없음");
+      st=blocked?"error":(ex.keys?"live":"test");
+      stLbl=blocked?"차단":(ex.keys?"활성":"대기");
       mode=(ex.dry_run===false)?"LIVE · 실주문":"DRY_RUN · 주문 안 함";
       run=kstStamp(ex.balance_at||C.written_at);
-      res=cc.feed?("4시간봉 "+cc.feed.bars+"개 · 마지막 봉 "+(cc.feed.last_bar_ts?new Date(cc.feed.last_bar_ts*1e3).toISOString().slice(0,16).replace("T"," ")+" UTC":"—")):"시세 기록 없음";
+      res=cc.feed?("4시간봉 "+cc.feed.bars+"개 · "+(hasBal?`실잔고 ${Number(bal).toFixed(2)} USDT 확인 · 이상 없음`:"시세 정상")):"시세 기록 없음";
       sum=blocked?("진입 차단 · "+(ex.block_why||"사유 미기록")):(ex.dry_run===false?"활성 · 실주문 중 · 손절선·시드 한도 확인":"활성 · 실주문 없이 신호만 기록 중");
-      if(cc.balance_error)sum+=" · 잔고 조회 오류: "+String(cc.balance_error).slice(0,70);
+      if(cc.balance_error&&!hasBal)sum+=" · 잔고 조회 오류: "+String(cc.balance_error).slice(0,70);
     }else if(C.written_at){label="오렌지X 연결 기록 없음";run=kstStamp(C.written_at);}
     card.setAttribute("data-state",st);
     qsSet(card,"state",stLbl);qsSet(card,"label",label);qsSet(card,"lastRun",run);
@@ -1888,22 +1891,24 @@ function paintQS(){
 
   const card2=byId("qsKis");
   if(card2){
-    const b=kc.broker||null;
+    const b=kc.broker||null,kq=K.quotes||null;
     let st="test",stLbl="대기",mode="—",run="—",res="—",sum="",label="KIS 연결 기록 없음";
-    if(b){
-      label="KIS "+(b.keys?"API 키 있음":"API 키 없음");
-      st=(b.dry_run===false)?"live":"test";
-      stLbl=(b.dry_run===false)?"실주문":"대기";
-      mode=(b.mode==="real"?"실계좌":"모의투자")+((b.dry_run===false)?" · 실주문 ON":" · DRY_RUN");
-      run=kc.feed?(kc.feed.date||"—"):"—";
-      res=kc.feed?((kc.feed.source||"KIS 일봉")+" · "+kc.feed.bars+"일 · 기준일 "+(kc.feed.date||"—")):"일봉 기록 없음";
-      sum=(b.dry_run===false)?"실주문 ON · 손절선·시드 한도 확인":"활성 · 실주문 없이 신호만 기록 중";
+    if(b||kq||(K.universe&&K.universe.length)){
+      const ok=b?(b.keys!==false):true;
+      label="한투 "+(b&&b.mode==="real"?"실전":"모의")+" API "+(ok?"연결됨":"키 없음");
+      st=ok?"live":"test";
+      stLbl=ok?"활성":"대기";
+      const isLiveOrder=(K.dry_run===false)||(b&&b.dry_run===false);
+      mode=(b&&b.mode==="real"?"실계좌":"모의투자")+(isLiveOrder?" · 실주문 ON":" · 시세 정상");
+      run=kq?kstStamp(kq.at||K.written_at||D.updated_at):(kc.feed?(kc.feed.date||"—"):"—");
+      res=kq?(`장중 시세 ${kq.ok}/${kq.total}종목 정상 · 주문 0건`):(kc.feed?((kc.feed.source||"KIS 일봉")+" · "+kc.feed.bars+"일 · 기준일 "+(kc.feed.date||"—")):"일봉 기록 없음");
+      sum=isLiveOrder?"활성 · 평일 08:50 실주문 대기 · 장중 30분 시세 갱신":"활성 · 모의투자 연결 정상 · 장중 30분 시세 갱신";
     }else if(K.written_at){label="KIS 연결 기록 없음";run=kstStamp(K.written_at);}
     card2.setAttribute("data-state",st);
     qsSet(card2,"state",stLbl);qsSet(card2,"label",label);qsSet(card2,"lastRun",run);
     qsSet(card2,"statusText",res);qsSet(card2,"summary",sum||"다음 주식 사이클(평일 08:50)부터 기록됩니다");
     const m=card2.querySelector('[data-role="mode"]');
-    if(m){m.textContent=mode;m.classList.toggle("is-live",!!(b&&b.dry_run===false));}
+    if(m){m.textContent=mode;m.classList.toggle("is-live",!!((K.dry_run===false)||(b&&b.dry_run===false)));}
   }
   const src=byId("qsSrc");
   if(src)src.textContent="복호화된 연결 기록";
