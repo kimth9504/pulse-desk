@@ -1435,7 +1435,7 @@ function renderCrypto(){
  const lg=$("#tapeLegend");if(lg)lg.style.display=TF==="4h"?"":"none";
  const spT=sparkOf(S,TF);
  const tfNote=S?(!spT?` · <b class="y">${TF_LABEL[TF]} 봉 기록 없음</b>`:(()=>{const c=spT.close,a=c.length,f=c[0],l=c[a-1];
-   return ` · <b class="c">${TF_LABEL[TF]}</b> ${TF_SPAN[TF]} ${a}봉 <b class="${cls(f?(l/f-1)*100:null)}">${sgn(f?(l/f-1)*100:null)}</b>`})()):"";
+   return ` · ${TF_LABEL[TF]}봉 ${a}개 · ${TF_SPAN[TF]} <b class="${cls(f?(l/f-1)*100:null)}">${sgn(f?(l/f-1)*100:null)}</b>`})()):"";
  $("#tNow").innerHTML=S?`지금: ${S.symbol} 종가 <b>${fmt(S.close)}</b> · 4h 국면 <b>${({up:"상승",down:"하락",range:"횡보"})[S.trend]||S.trend}</b>`+tfNote+(S.position?` · ${S.position.side==="long"?"롱":"숏"} 보유 ${sgn(S.position.pnl_pct)} · 봇 손절 ${fmt(S.position.stop)}`:""):`지금: <b class="y">종목별 시세·조건 기록 없음</b> — 봇이 dashboard.json을 남기는 다음 사이클부터`;
  // 05 checks
  const side=sideOf(S);
