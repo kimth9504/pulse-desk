@@ -444,6 +444,11 @@ footer b{color:var(--muted); font-weight:600}
 #p-0 .seg button[aria-pressed="true"]{background:var(--pdg);color:#00170d;font-weight:800}
 #p-0 .seg button:focus-visible{outline:2px solid var(--pdc);outline-offset:-2px}
 #p-0 .seg.symbtn{border-radius:6px}
+#p-0 .seg.tabs button.real{color:#ffb8c6}
+#p-0 .seg.tabs button.real[aria-pressed="true"]{background:#ff4d6d;color:#1a0207}
+#p-0 .offbook{margin:0 0 10px;padding:14px 14px;border:1px dashed rgba(255,77,109,.55);border-radius:10px;background:rgba(255,77,109,.06);color:#ffd9e0;font:500 12px var(--sans);line-height:1.7;word-break:keep-all}
+#p-0 .offbook b{color:#fff}
+#p-0 .offbook code{overflow-wrap:anywhere;font:600 11px var(--mono);color:#ffe6a3;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px}
 #p-0 .seg.symbtn button{font-size:10px;padding:4px 8px;min-width:44px;text-align:center}
 #p-0 .pdmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:500 10px var(--mono);color:var(--pdd);margin:0 0 3px}
 #p-0 .pdmeta b{color:#d9f6ef;font-weight:700}
@@ -1022,8 +1027,10 @@ footer b{color:var(--muted); font-weight:600}
     </div>
     <div class="pdbar">
       <div class="seg tabs" role="group" aria-label="시장 화면">
-        <button id="pd-tabCrypto" type="button" aria-pressed="true">코인</button>
-        <button id="pd-tabKospi" type="button" aria-pressed="false">국내주식</button>
+        <button id="pd-tabCrypto" type="button" aria-pressed="true" data-book="mock" data-mkt="crypto">코인 모의</button>
+        <button id="pd-tabKospi" type="button" aria-pressed="false" data-book="mock" data-mkt="kospi">주식 모의</button>
+        <button id="pd-tabCryptoReal" class="real" type="button" aria-pressed="false" data-book="real" data-mkt="crypto">코인 실투자</button>
+        <button id="pd-tabKospiReal" class="real" type="button" aria-pressed="false" data-book="real" data-mkt="kospi">국내 실투자</button>
       </div>
       <canvas id="pd-hb" height="22" aria-hidden="true"></canvas>
     </div>
@@ -1037,8 +1044,10 @@ footer b{color:var(--muted); font-weight:600}
     <p class="pdnote" id="pd-syncNote">—</p>
     <div class="pdbanner" id="pd-banner"></div>
 
+    <div class="offbook" id="pd-offBook" hidden></div>
+
     <!-- ============ 공통 00 · SYSTEM ============ -->
-    <div class="grid">
+    <div class="grid" id="pd-sysGrid">
       <div class="p s12">
         <div class="h"><span class="no">00</span>SYSTEM · API 연결 상태<span class="st" id="pd-sysSt">—</span></div>
         <div class="role"><b>역할</b> 시세·거래소·증권사 연결, 실전/모의 잠금, 예약 손절, 최근 오류를 한 줄씩 점검</div>
@@ -1276,19 +1285,59 @@ function normalize(d){
 }
 
 /* ---------- 해시 라우팅 (#live/crypto · #live/kospi) ---------- */
+/* 장부 2개 × 시장 2개 = 탭 4개 (2026-12-05)
+   #mock/crypto 코인 모의 · #mock/kospi 주식 모의 · #real/crypto 코인 실투자 · #real/kospi 국내 실투자
+   (옛 주소 #live/... 는 모의로 연다) */
+let BOOK="mock",DP=null,DL=null;
 function mktFromHash(){
   const seg=(location.hash||"").replace(/^#/,"").split("/");
   return seg[1]==="kospi"?"kospi":"crypto";
 }
-function setView(v){
-  VIEW=v;const k=(v==="kospi");
-  $("#viewCrypto").hidden=k;$("#viewKospi").hidden=!k;
-  $("#tabCrypto").setAttribute("aria-pressed",String(!k));
-  $("#tabKospi").setAttribute("aria-pressed",String(k));
-  renderAll();
+function bookFromHash(){
+  const seg=(location.hash||"").replace(/^#/,"").split("/");
+  return seg[0]==="real"?"real":"mock";
 }
-$("#tabCrypto").addEventListener("click",()=>{if(location.hash!=="#live/crypto")location.hash="#live/crypto"});
-$("#tabKospi").addEventListener("click",()=>{if(location.hash!=="#live/kospi")location.hash="#live/kospi"});
+/* 그 장부에 해당 시장 기록이 실제로 있는가 — 없으면 '꺼짐' 안내(값을 지어내지 않는다) */
+function bookHas(d,mkt){
+  if(!d)return false;
+  if(mkt==="kospi"){const k=d.kospi||{};return !!(k.written_at||k.date||(k.holdings_list&&k.holdings_list.length)||k.conn);}
+  const c=d.crypto||{};return !!(c.written_at||c.last_cycle_ts||(c.symbols&&c.symbols.length));
+}
+function pickBook(){
+  if(!DP)return;
+  D=(BOOK==="real")?(DL||normalize({})):DP;
+  const dr=(D.crypto&&D.crypto.dry_run);
+  const dc=byId("dryChip");
+  if(dc){
+    if(BOOK==="real"){dc.textContent=bookHas(DL,VIEW)?"실투자 · 실계좌":"실투자 꺼짐";dc.className="dk-chip warn";}
+    else{dc.textContent="모의 · 실계좌 아님";dc.className="dk-chip";}
+  }
+}
+const OFF_MSG={
+  crypto:'<b>코인 실투자가 꺼져 있습니다.</b><br>GitHub 저장소(quant-trading-bot) → Settings → Secrets and variables → Actions 에서 '+
+    '변수 <code>CRYPTO_LIVE_ON</code>=<code>true</code>, 변수 <code>CRYPTO_LIVE_SEED</code>=처음 넣을 USDT, 시크릿 <code>LIVE_CONFIRM</code>=<code>YES</code> 를 넣으면 '+
+    '다음 4시간 사이클부터 같은 오렌지X 키로 <b>실제 주문</b>을 내고 이 탭에 기록됩니다.',
+  kospi:'<b>국내 실투자가 꺼져 있습니다.</b><br>GitHub 저장소(quant-trading-bot) → Settings → Secrets and variables → Actions 에서 '+
+    '시크릿 <code>KIS_REAL_APP_KEY</code>·<code>KIS_REAL_APP_SECRET</code>·<code>KIS_REAL_ACCOUNT_NO</code>(한투 실계좌), '+
+    '변수 <code>KIS_REAL_CAPITAL_KRW</code>=운용 금액(원), 변수 <code>KIS_REAL_ON</code>=<code>true</code>, 시크릿 <code>LIVE_CONFIRM</code>=<code>YES</code> 를 넣으면 '+
+    '평일 08:50 사이클부터 <b>실제 주문</b>을 내고 이 탭에 기록됩니다.'
+};
+function setView(v){
+  VIEW=v;BOOK=bookFromHash();const k=(v==="kospi");
+  pickBook();
+  const off=!!(DP&&BOOK==="real"&&!bookHas(DL,v));
+  $("#viewCrypto").hidden=k||off;$("#viewKospi").hidden=!k||off;
+  const sg=$("#sysGrid");if(sg)sg.hidden=off;
+  const ob=$("#offBook");if(ob){ob.hidden=!off;if(off)ob.innerHTML=OFF_MSG[v];}
+  document.querySelectorAll("#p-0 .seg.tabs button[data-book]").forEach(b=>{
+    b.setAttribute("aria-pressed",String(b.dataset.book===BOOK&&b.dataset.mkt===v));
+  });
+  renderAll();
+  if(DP)paintQS();
+}
+document.querySelectorAll("#p-0 .seg.tabs button[data-book]").forEach(b=>{
+  b.addEventListener("click",()=>{const h="#"+b.dataset.book+"/"+b.dataset.mkt;if(location.hash!==h)location.hash=h;else setView(b.dataset.mkt);});
+});
 addEventListener("hashchange",()=>{setView(mktFromHash())});
 let rz=null;
 addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(renderAll,140)});
@@ -1335,7 +1384,7 @@ function renderSystem(){
   rows.push(["KIS 시세","주식 판단용 일봉",kc.feed?dot("g","수신"):dot("dim","—"),kc.feed?`${esc(kc.feed.source)} · ${kc.feed.bars}일 · 기준일 ${esc(kc.feed.date)}`:"—"]);}
  else rows.push(["KIS 증권사","국내주식 주문·일봉",dot("dim","기록 없음"),"다음 주식 사이클부터"]);
  const dr=((C.dry_run!=null?C.dry_run:(K.dry_run!=null?K.dry_run:true)));
- rows.push(["안전 잠금","DRY_RUN=false + LIVE_CONFIRM=YES 둘 다 있어야 실전",dr?dot("g","잠김(모의)"):dot("r","해제 · 실전"),"GitHub 저장소 변수 CRYPTO_DRY_RUN · KIS_DRY_RUN"]);
+ rows.push(["안전 잠금","DRY_RUN=false + LIVE_CONFIRM=YES 둘 다 있어야 실전",dr?dot("g","잠김(모의)"):dot("r","해제 · 실전"),"실투자 스위치: 저장소 변수 CRYPTO_LIVE_ON · KIS_REAL_ON"]);
  rows.push(["최근 오류","주문 거절·차단·손절 등록 실패",errs.length?dot("r",errs.length+"건"):dot("g","0건"),errs.length?esc(errs[errs.length-1].kind+" "+(errs[errs.length-1].symbol||"")+" "+(errs[errs.length-1].error||errs[errs.length-1].why||"")):"journal 최근 60줄 기준"]);
  rows.push(["마지막 실행","코인 4시간(KST 01·05·09·13·17·21시 05분) · 주식 평일 08:50",C.written_at||K.written_at?dot("g","기록됨"):dot("dim","—"),`코인 ${SRC==="demo"?"데모":ago(C.written_at||D.updated_at)} · 주식 ${SRC==="demo"?"데모":ago(K.written_at)}`]);
  $("#sysTbl").innerHTML="<tr><th>구성요소</th><th>역할</th><th>상태</th><th>상세</th></tr>"+rows.map(r=>`<tr><td style="color:#fff">${r[0]}</td><td class="dim">${r[1]}</td><td style="white-space:nowrap">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
@@ -1576,7 +1625,7 @@ function drawCrypto(){
    x.font="bold 22px monospace";x.fillStyle=up?COL.g:dn?COL.r:COL.y;x.textAlign="right";x.fillText(g.state,w-4,28);x.font="9px monospace";x.fillStyle=COL.d;x.fillText(g.close?"전일 종가 "+fmt(g.close,0):"",w-4,42);x.textAlign="left"}
   else{x.font="bold 22px monospace";x.fillStyle=g.state==="DOWN"?COL.r:g.state==="UP"?COL.g:COL.d;x.fillText(g.state||"—",8,40);x.font="10px monospace";x.fillStyle=COL.d;x.fillText("EMA 값은 판단 기록(dashboard.json)부터 표시",8,62)}}
  // gauge
- {const {x,w,h}=cv("cGauge");const mu=C.margin_used||0,mc=C.margin_cap||((C.capital||0)*.35)||1;const cx=w/2,cy=h*.66,R=Math.min(w/2-8,h*.56);
+ {const {x,w,h}=cv("cGauge");const mu=C.margin_used||0,mc=C.margin_cap||((C.capital||0)*.35)||1;const cx=w/2,cy=h*.66,R=Math.max(1,Math.min(w/2-8,h*.56));   // 숨겨진 캔버스(폭 0)에서 음수 반지름 방지
   x.lineWidth=10;x.strokeStyle="#0f2a30";x.beginPath();x.arc(cx,cy,R,Math.PI,2*Math.PI);x.stroke();
   const v=Math.min(1,mu/mc);const pulse=.85+.15*Math.sin(T*.15);x.strokeStyle=v>.9?COL.r:v>.6?COL.y:COL.g;x.shadowColor=x.strokeStyle;x.shadowBlur=10*pulse;x.beginPath();x.arc(cx,cy,R,Math.PI,Math.PI+Math.PI*Math.max(.004,v));x.stroke();x.shadowBlur=0;
   x.fillStyle="#fff";x.font="bold 18px monospace";x.textAlign="center";x.fillText(fmt(v*100,0)+"%",cx,cy-4);x.font="9px monospace";x.fillStyle=COL.d;x.fillText("상한(35%) 대비 사용",cx,cy+12);x.fillText(fmt(mu,1)+" / "+fmt(mc,1),cx,cy+24);x.textAlign="left"}
@@ -1839,7 +1888,9 @@ async function decryptPayload(blob,pass){
 function applyBundle(payload){
   BUNDLE=payload||{};
   const led=(BUNDLE.ledger&&typeof BUNDLE.ledger==="object")?BUNDLE.ledger:BUNDLE;
-  D=normalize(led);
+  DP=normalize(led);
+  DL=(BUNDLE.ledger_live&&typeof BUNDLE.ledger_live==="object")?normalize(BUNDLE.ledger_live):null;
+  D=DP;
   SRC="real";LEDGER_META={origin:"enc"};
 
   const lc=byId("liveChip");
@@ -1880,8 +1931,7 @@ function applyBundle(payload){
   const syms=(D.crypto&&D.crypto.symbols)||[];
   if(syms.length&&!syms.some(x=>x.symbol===SEL))SEL=syms[0].symbol;
   SIDE=null;
-  renderAll();
-  paintQS();
+  setView(mktFromHash());   // 현재 탭(모의/실투자)에 맞는 장부로 그린다
 }
 
 /* ---------- 봇 연결 상태 카드(캐릭터) — 암호화 장부의 conn 기록으로 그린다 ---------- */
