@@ -1241,8 +1241,9 @@ let DEMO={},REAL={};   // pulse-desk: 내장 예시·스냅샷 없음 — 데이
 
 /* ---------- 캔버스: 크기·해상도 바뀌면 다시 만든다(깨짐 방지) ---------- */
 const CV={};
-function cv(id){const c=typeof id==="string"?$("#"+id):id;const k=c.id||("spk_"+(c.dataset.c||""));const r=Math.max(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth),h=+c.getAttribute("height");
- let o=CV[k];if(!o||o.c!==c||o.w!==w||o.r!==r){c.width=Math.max(1,Math.round(w*r));c.height=Math.round(h*r);c.style.height=h+"px";const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);o=CV[k]={x,w,h,r,c}}
+function cv(id){const c=typeof id==="string"?$("#"+id):id;const k=c.id||("spk_"+(c.dataset.c||""));if(!c.dataset.baseH)c.dataset.baseH=c.getAttribute("height")||c.clientHeight||100;const r=Math.max(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth),h=+c.dataset.baseH;
+ if(w<=0){const x=c.getContext("2d");return{x,w:0,h,r,c}}
+ let o=CV[k];if(!o||o.c!==c||o.w!==w||o.h!==h||o.r!==r){c.width=Math.max(1,Math.round(w*r));c.height=Math.round(h*r);c.style.height=h+"px";const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);o=CV[k]={x,w,h,r,c}}
  o.x.clearRect(0,0,o.w,o.h);return o}
 const vis=el=>el.offsetParent!==null;
 function hgrid(x,w,h,n=4){x.strokeStyle=COL.grid;x.lineWidth=1;for(let i=1;i<n;i++){x.beginPath();x.moveTo(0,Math.round(h*i/n)+.5);x.lineTo(w,Math.round(h*i/n)+.5);x.stroke()}}
