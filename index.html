@@ -728,6 +728,65 @@ footer b{color:var(--muted); font-weight:600}
   .qs-bot svg{width:68px; height:68px}
 }
 
+/* ================= AI 점수판 (경량 EXAONE-BI) ================= */
+#p-0 .aihits{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+#p-0 .aihit{border:1px solid var(--pdln);border-radius:7px;padding:5px 8px;background:#061018;min-width:132px;flex:1 1 150px}
+#p-0 .aihit .k{display:block;font:700 8.5px var(--mono);letter-spacing:.09em;color:var(--pdd)}
+#p-0 .aihit .v{display:block;font:800 19px var(--mono);line-height:1.15;color:#eafff6}
+#p-0 .aihit .v small{font:700 9px var(--mono);color:var(--pdd);margin-left:4px}
+#p-0 .aihit .s{display:block;font:500 9px var(--mono);color:var(--pdd)}
+#p-0 .aihit.good .v{color:var(--pdg);text-shadow:0 0 10px rgba(57,255,156,.35)}
+#p-0 .aihit.bad .v{color:var(--pdr);text-shadow:0 0 10px rgba(255,59,107,.3)}
+#p-0 .aihit.wait .v{color:var(--pdy);font-size:14px}
+#p-0 .aimsg{margin:0;font:500 10px var(--sans);color:#8fb3b9;background:#07161b;border:1px dashed #1b414a;border-radius:6px;padding:5px 7px;line-height:1.55;word-break:keep-all}
+#p-0 .aimsg b{color:#ffe6a3}
+#p-0 .aimsg.warn{border-color:rgba(255,210,74,.5);color:#ffe6a3;background:rgba(255,210,74,.06)}
+#p-0 .aigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:8px}
+#p-0 .aicard{
+  position:relative;border:1px solid var(--pdln);border-left:3px solid var(--pdd);border-radius:8px;
+  padding:8px 9px 7px;background:linear-gradient(180deg,#081114,#060b0e);min-width:0;cursor:pointer;
+}
+#p-0 .aicard.bull{border-left-color:var(--pdg)}
+#p-0 .aicard.bear{border-left-color:var(--pdr)}
+#p-0 .aicard.neut{border-left-color:var(--pdy)}
+#p-0 .aicard.err{border-left-color:var(--pdd);opacity:.75;cursor:default}
+#p-0 .aihead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+#p-0 .aihead b{font:800 13px var(--sans);color:#eafff6;letter-spacing:-.01em}
+#p-0 .aihead .tk{font:600 9px var(--mono);color:var(--pdd)}
+#p-0 .aihead .cl{font:700 8px var(--mono);color:var(--pdc);border:1px solid rgba(63,216,255,.35);border-radius:3px;padding:0 4px}
+#p-0 .aiside{margin-left:auto;font:800 20px var(--mono);line-height:1;letter-spacing:-.03em}
+#p-0 .aiside span{display:block;font:700 8px var(--mono);letter-spacing:.08em;margin-top:2px;text-align:right}
+#p-0 .aiside.bull{color:var(--pdg)}
+#p-0 .aiside.bear{color:var(--pdr)}
+#p-0 .aiside.neut{color:var(--pdy)}
+#p-0 .aigauge{position:relative;height:7px;border-radius:5px;background:#0b1f24;margin:13px 0 6px}
+#p-0 .aigauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--pdg);opacity:.9}
+#p-0 .aigauge u{position:absolute;top:-2px;bottom:-2px;left:50%;width:1px;background:rgba(255,255,255,.35)}
+#p-0 .aigauge .lo,#p-0 .aigauge .hi{position:absolute;top:-11px;font:600 7.5px var(--mono);color:#3f5c63}
+#p-0 .aigauge .lo{left:0}
+#p-0 .aigauge .hi{right:0}
+#p-0 .airw{display:flex;gap:6px;align-items:baseline;font:600 10px var(--mono);color:var(--pdd);margin:4px 0 4px;flex-wrap:wrap}
+#p-0 .airw b{color:#dff4f7;font-weight:700}
+#p-0 .airw .g{color:var(--pdg)}
+#p-0 .airw .r{color:var(--pdr)}
+#p-0 .ailines{margin:0;padding:0 0 0 14px;font:500 10.5px var(--sans);color:#c3dde1;line-height:1.5}
+#p-0 .ailines li{margin:2px 0;word-break:keep-all}
+#p-0 .airisk{margin-top:5px;font:500 10px var(--sans);color:#ffc2cd;background:rgba(255,59,107,.07);border-left:2px solid rgba(255,59,107,.55);border-radius:4px;padding:3px 6px;line-height:1.45;word-break:keep-all}
+#p-0 .aimore{margin-top:6px;width:100%;text-align:left;background:none;border:1px dashed #1b414a;border-radius:5px;color:#7fb6bd;font:600 9.5px var(--mono);padding:3px 6px;cursor:pointer}
+#p-0 .aimore:hover{border-color:rgba(63,216,255,.5);color:#bfefff}
+#p-0 .ainotes{margin-top:5px;border-top:1px solid var(--pdln2);padding-top:5px;display:grid;gap:4px}
+#p-0 .ainotes .an{display:grid;grid-template-columns:58px 1fr;gap:6px;font:500 10px var(--sans);color:#bcdde2;line-height:1.5;word-break:keep-all}
+#p-0 .ainotes .an i{font:700 8.5px var(--mono);font-style:normal;letter-spacing:.02em;color:var(--pdc);border:1px solid rgba(63,216,255,.3);border-radius:3px;padding:1px 0;text-align:center;align-self:start}
+#p-0 .ainotes .an.e i{color:var(--pdm);border-color:rgba(200,107,255,.35)}
+#p-0 .ainotes .an.a i{color:var(--pdy);border-color:rgba(255,210,74,.35)}
+#p-0 .aiempty{grid-column:1/-1;color:var(--pdd);font:500 11px var(--sans);padding:18px 10px;text-align:center;border:1px dashed #16343b;border-radius:8px;line-height:1.7;word-break:keep-all}
+#p-0 .aiempty b{color:#ffe6a3}
+#p-0 .aiempty code{font-family:var(--mono);color:#8fd8e6;background:#07161b;padding:1px 4px;border-radius:3px}
+@media (max-width:640px){
+  #p-0 .aigrid{grid-template-columns:1fr}
+  #p-0 .aihit{flex:1 1 100%}
+}
+
 /* ===== PULSE DESK 전용: 잠금 화면 · 새로고침 버튼 ===== */
 .lock{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;overflow:auto;
   background:
@@ -1020,6 +1079,7 @@ footer b{color:var(--muted); font-weight:600}
         <button id="pd-tabCrypto" type="button" aria-pressed="true">코인</button>
         <button id="pd-tabKospi" type="button" aria-pressed="false">국내주식</button>
         <button id="pd-tabUs" type="button" aria-pressed="false">미국주식</button>
+        <button id="pd-tabAi" type="button" aria-pressed="false">AI 점수판</button>
       </div>
       <canvas id="pd-hb" height="22" aria-hidden="true"></canvas>
     </div>
@@ -1032,6 +1092,27 @@ footer b{color:var(--muted); font-weight:600}
     </div>
     <p class="pdnote" id="pd-syncNote">—</p>
     <div class="pdbanner" id="pd-banner"></div>
+    <!-- ============ AI 점수판 (경량 EXAONE-BI · 참고용) ============ -->
+    <div id="pd-viewAi" hidden>
+      <div class="pdbar">
+        <div class="seg tabs" id="pd-aiFilter" role="group" aria-label="자산군 필터">
+          <button type="button" data-f="ALL" aria-pressed="true">전체</button>
+          <button type="button" data-f="KR" aria-pressed="false">한국주식</button>
+          <button type="button" data-f="US" aria-pressed="false">미국주식</button>
+          <button type="button" data-f="COIN" aria-pressed="false">코인</button>
+        </div>
+        <span class="st wait" id="pd-aiStamp">—</span>
+      </div>
+      <div class="grid">
+        <div class="p s12">
+          <div class="h"><span class="no">AI</span>EXAONE-LITE · AI 점수판<span class="st" id="pd-aiStat">—</span></div>
+          <div class="role"><b>역할</b> Gemini 무료 API의 4단계 에이전트(저널리스트 → 경제학자 → 애널리스트 → 의사결정자)가 대장주·주도주 27종목을 매일 07:30 KST에 1~100점으로 본 결과. <b>참고용</b>이며 매매 봇의 주문·신호와 무관합니다.</div>
+          <div class="aihits" id="pd-aiHits"></div>
+          <p class="aimsg" id="pd-aiNote">—</p>
+        </div>
+      </div>
+      <div class="aigrid" id="pd-aiList"></div>
+    </div>
 
     <!-- ============ 공통 00 · SYSTEM ============ -->
     <div class="grid">
@@ -1322,19 +1403,21 @@ function normalize(d){
 /* ---------- 해시 라우팅 (#live/crypto · #live/kospi) ---------- */
 function mktFromHash(){
   const seg=(location.hash||"").replace(/^#/,"").split("/");
-  return seg[1]==="us"?"us":(seg[1]==="kospi"?"kospi":"crypto");
+  return seg[1]==="us"?"us":(seg[1]==="kospi"?"kospi":(seg[1]==="ai"?"ai":"crypto"));
 }
 function setView(v){
-  VIEW=v;const k=(v==="kospi"),u=(v==="us");
-  $("#viewCrypto").hidden=k||u;$("#viewKospi").hidden=!k;$("#viewUs").hidden=!u;
-  $("#tabCrypto").setAttribute("aria-pressed",String(!k&&!u));
+  VIEW=v;const k=(v==="kospi"),u=(v==="us"),a=(v==="ai");
+  $("#viewCrypto").hidden=k||u||a;$("#viewKospi").hidden=!k;$("#viewUs").hidden=!u;$("#viewAi").hidden=!a;
+  $("#tabCrypto").setAttribute("aria-pressed",String(!k&&!u&&!a));
   $("#tabKospi").setAttribute("aria-pressed",String(k));
   $("#tabUs").setAttribute("aria-pressed",String(u));
+  $("#tabAi").setAttribute("aria-pressed",String(a));
   renderAll();
 }
 $("#tabCrypto").addEventListener("click",()=>{if(location.hash!=="#live/crypto")location.hash="#live/crypto"});
 $("#tabKospi").addEventListener("click",()=>{if(location.hash!=="#live/kospi")location.hash="#live/kospi"});
 $("#tabUs").addEventListener("click",()=>{if(location.hash!=="#live/us")location.hash="#live/us"});
+$("#tabAi").addEventListener("click",()=>{if(location.hash!=="#live/ai")location.hash="#live/ai"});
 addEventListener("hashchange",()=>{setView(mktFromHash())});
 let rz=null;
 addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(renderAll,140)});
@@ -1492,7 +1575,7 @@ function renderCrypto(){
  const tfSel=$("#tfSel");
  if(tfSel)tfSel.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.tf===TF));
   if(b.dataset.bound)return;b.dataset.bound="1";
-  b.addEventListener("click",()=>{TF=b.dataset.tf;renderAll();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else drawCrypto()})});
+  b.addEventListener("click",()=>{TF=b.dataset.tf;renderAll();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai")drawCrypto()})});
  const lg=$("#tapeLegend");if(lg)lg.style.display=TF==="4h"?"":"none";
  const spT=sparkOf(S,TF);
  const tfNote=S?(!spT?` · <b class="y">${TF_UNIT[TF]} 기록 없음</b>`:(()=>{const c=spT.close,a=c.length,f=c[0],l=c[a-1];
@@ -1885,7 +1968,7 @@ function renderLedger(){
   });
 });
 
-function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();}
+function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();renderAi();}
 
 /* ---------- 애니메이션 루프: 화면 밖·백그라운드에서는 멈춘다 ---------- */
 let RAF=0,RUNNING=false,LASTT=0,LASTD=0;
@@ -1893,7 +1976,7 @@ function onScreen(){const p=$("#p-0");return !!(p&&p.classList.contains("on"));}
 function loop(ts){
   if(document.hidden||!onScreen()){RUNNING=false;return}
   if(ts-LASTT>450){LASTT=ts;tick()}
-  if(ts-LASTD>33){LASTD=ts;T++;drawHb();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else drawCrypto()}
+  if(ts-LASTD>33){LASTD=ts;T++;drawHb();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai")drawCrypto()}
   RAF=requestAnimationFrame(loop);
 }
 function startLoop(){
@@ -1909,6 +1992,208 @@ document.addEventListener("visibilitychange",()=>{
   startLoop();
 });
 
+
+
+/* =====================================================================
+   AI 점수판 — 경량 EXAONE-BI (참고용 · 검증 전용)
+   · 데이터: data.enc 안 ledger.ai_scores (봇 저장소 data/ai_scores_latest.json)
+   · 없으면 'API 키 등록 대기 중'만 보여준다(점수를 지어내지 않는다).
+   ===================================================================== */
+let AIF = "ALL";
+const AI_LABEL = { ALL: "전체", KR: "한국주식", US: "미국주식", COIN: "코인" };
+
+function aiData() {
+  const a = D && D.ai_scores;
+  if (!a || typeof a !== "object") return null;
+  if (!Array.isArray(a.items)) a.items = [];
+  return a;
+}
+function aiDays() {
+  const a = aiData();
+  const f = a && a.stats && a.stats.first;
+  if (!f) return null;
+  const t = Date.parse(f + "T00:00:00+09:00");
+  if (isNaN(t)) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 864e5));
+}
+function aiPrice(it) {
+  const c = it.close;
+  if (c == null) return "—";
+  if (it.cls === "KR") return Math.round(c).toLocaleString("ko-KR") + "원";
+  if (it.cls === "COIN") {
+    const n = Number(c);
+    let s = "$" + n.toLocaleString("en-US", { maximumFractionDigits: n >= 100 ? 0 : 3 });
+    if (it.price_krw != null) s += " · " + Math.round(it.price_krw).toLocaleString("ko-KR") + "원";
+    return s;
+  }
+  return "$" + Number(c).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function aiChg(v) {
+  if (v == null || isNaN(v)) return "";
+  return '<span class="' + (v > 0 ? "g" : v < 0 ? "r" : "") + '">' + (v > 0 ? "+" : "") +
+    Number(v).toFixed(2) + "%</span>";
+}
+function aiHitBlock(label, b, days) {
+  let cls = "wait", v = "—", s = "아직 채점 전";
+  if (b && b.n > 0) {
+    cls = (b.rate != null && b.rate >= 50) ? "good" : "bad";
+    v = Number(b.rate).toFixed(1) + "%<small>" + b.hit + "/" + b.n + "</small>";
+    s = "적중 " + b.hit + " / 검증 " + b.n + (b.neutral ? " · 중립 " + b.neutral + " 제외" : "");
+  } else if (b && b.pending > 0) {
+    v = "D+" + (days == null ? "0" : days);
+    s = "검증 누적 중 · 대기 " + b.pending + "건";
+  }
+  return '<div class="aihit ' + cls + '"><span class="k">' + label + '</span>' +
+    '<span class="v">' + v + '</span><span class="s">' + s + "</span></div>";
+}
+function aiNotesHtml(it) {
+  const n = it.agent_notes || {};
+  const rows = [
+    ["journalist", "저널리스트", "", n.journalist],
+    ["economist", "경제학자", "e", n.economist],
+    ["analyst", "애널리스트", "a", n.analyst]
+  ];
+  return '<div class="ainotes" hidden>' + rows.map(function (r) {
+    return '<div class="an ' + r[2] + '"><i>' + r[1] + "</i><span>" + esc(r[3] || "—") + "</span></div>";
+  }).join("") + "</div>";
+}
+function aiCard(it) {
+  const side = it.outlook === "BULLISH" ? "bull" : (it.outlook === "BEARISH" ? "bear" : "neut");
+  const score = Math.max(0, Math.min(100, Number(it.score) || 0));
+  const lines = Array.isArray(it.summary_3lines) ? it.summary_3lines : [];
+  return '<article class="aicard ' + side + '" tabindex="0" role="button" aria-expanded="false">' +
+    '<div class="aihead"><b>' + esc(it.name || it.ticker || "—") + "</b>" +
+      '<span class="tk">' + esc(it.ticker || "") + "</span>" +
+      '<span class="cl">' + esc(AI_LABEL[it.cls] || it.cls || "") + "</span>" +
+      '<div class="aiside ' + side + '">' + score + "<span>" + esc(it.outlook || "—") + "</span></div></div>" +
+    '<div class="aigauge"><i style="width:' + score + "%;background:" +
+      (side === "bull" ? "var(--pdg)" : side === "bear" ? "var(--pdr)" : "var(--pdy)") + '"></i>' +
+      "<u></u><span class=\"lo\">1</span><span class=\"hi\">100</span></div>" +
+    '<div class="airw"><span>현재가</span><b>' + aiPrice(it) + "</b>" + aiChg(it.chg_1d) +
+      (it.score_1w != null ? "<span>1주</span><b>" + it.score_1w + "</b>" : "") +
+      (it.rsi14 != null ? '<span>RSI</span><b>' + Number(it.rsi14).toFixed(1) + "</b>" : "") +
+      (it.ret_20d != null ? "<span>20일</span>" + aiChg(it.ret_20d) : "") +
+      (it.news_count != null ? "<span>뉴스</span><b>" + it.news_count + "</b>" : "") + "</div>" +
+    '<ol class="ailines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" +
+    '<div class="airisk">⚠ ' + esc(it.risk_1line || "—") + "</div>" +
+    '<button class="aimore" type="button" aria-expanded="false">4단계 에이전트 노트 ▾</button>' +
+    aiNotesHtml(it) + "</article>";
+}
+function aiPending(text) {
+  return '<div class="aiempty">' + text + "</div>";
+}
+function renderAi() {
+  if (VIEW !== "ai") return;
+  const list = byId("pd-aiList");
+  if (!list) return;
+  const hits = byId("pd-aiHits"), note = byId("pd-aiNote"),
+        stamp = byId("pd-aiStamp"), stat = byId("pd-aiStat");
+  const a = aiData();
+  const days = aiDays();
+
+  // 상태 칩
+  let stTxt = "대기", stCls = "st wait", stampTxt = "—";
+  if (a) {
+    stTxt = a.status === "ok" ? "활성" : (a.status === "preview" ? "미리보기" : "대기");
+    stCls = "st " + (a.status === "ok" ? "run" : (a.status === "preview" ? "wait" : "off"));
+    stampTxt = (a.date || "") + (a.engine ? " · " + a.engine : "");
+  }
+  if (stat) { stat.textContent = stTxt; stat.className = stCls; }
+  if (stamp) { stamp.textContent = stampTxt; stamp.className = stCls; }
+
+  // 적중률 배지 (전체 + 선택한 자산군)
+  const s = (a && a.stats) || {};
+  const hz = s.horizons || {};
+  const byC = s.by_class || {};
+  const scope = AIF === "ALL" ? null : (byC[AIF] || {});
+  if (hits) {
+    const h7 = scope ? scope["7d"] : hz["7d"];
+    const h28 = scope ? scope["28d"] : hz["28d"];
+    hits.innerHTML = aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 7일 적중률", h7, days) +
+      aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 28일 적중률", h28, days);
+  }
+
+  // 안내 문구
+  if (note) {
+    let msg = "", warn = false;
+    if (!a) {
+      warn = true;
+      msg = "<b>API 키 등록 대기 중</b> — 매일 07:30 KST에 도는 AI 점수판이 아직 결과를 올리지 않았습니다. " +
+        "GitHub 저장소 Secret에 <code>GEMINI_API_KEY</code>를 넣으면 다음 실행부터 점수가 쌓입니다.";
+    } else if (a.status === "no_api_key" || !a.items.length) {
+      warn = true;
+      msg = "<b>API 키 등록 대기 중</b> — " + (a.notes && a.notes[0] ? esc(a.notes[0]) :
+        "GEMINI_API_KEY를 GitHub Secret에 넣으면 다음 07:30부터 실제 점수가 쌓입니다.");
+    } else if (a.preview || a.status === "preview") {
+      warn = true;
+      msg = "<b>미리보기(dry-run)</b> — 실제 AI 분석이 아니라 파이프라인 점검용 임시 점수입니다. " +
+        "검증 적중률에도 집계되지 않습니다.";
+    } else {
+      const cov = a.coverage || {};
+      const bad = (a.failed || []).map(function (x) { return x.name || x.symbol; });
+      msg = "기준일 " + esc(a.date || "—") + " · " + esc(a.engine || "—") + " · " +
+        (a.items || []).length + "종목" +
+        (cov.requested ? " (성공 " + (cov.ok || 0) + "/" + cov.requested + ")" : "") +
+        " · 7일·28일 채점은 실제 종가 기준 · 점수 높은 순 · <b>매매 신호 아님(참고용)</b>" +
+        (bad.length ? " · 분석 실패: " + esc(bad.slice(0, 5).join(", ")) +
+          (bad.length > 5 ? " 외 " + (bad.length - 5) : "") : "");
+    }
+    note.className = "aimsg" + (warn ? " warn" : "");
+    note.innerHTML = msg;
+  }
+
+  // 카드
+  const items = (a && a.items ? a.items : []).filter(function (it) {
+    return it && it.score != null && (AIF === "ALL" || it.cls === AIF);
+  }).sort(function (x, y) { return (Number(y.score) || 0) - (Number(x.score) || 0); });
+
+  if (!items.length) {
+    list.innerHTML = aiPending(a ? "이 자산군의 점수가 아직 없습니다." :
+      "<b>아직 점수판이 없습니다.</b><br>매일 07:30 KST에 자동으로 돌며, 첫 실행 전에는 <b>API 키 등록 대기 중</b>으로 표시됩니다.");
+    return;
+  }
+  list.innerHTML = items.map(aiCard).join("");
+}
+(function wireAi() {
+  const f = byId("pd-aiFilter");
+  if (f) f.addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-f]");
+    if (!b) return;
+    AIF = b.getAttribute("data-f") || "ALL";
+    f.querySelectorAll("button").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(x === b));
+    });
+    renderAi();
+  });
+  const list = byId("pd-aiList");
+  if (list) {
+    list.addEventListener("click", function (ev) {
+      const card = ev.target.closest(".aicard");
+      if (!card || card.classList.contains("err")) return;
+      const nt = card.querySelector(".ainotes");
+      if (!nt) return;
+      const open = nt.hasAttribute("hidden");
+      if (open) nt.removeAttribute("hidden"); else nt.setAttribute("hidden", "");
+      card.setAttribute("aria-expanded", String(open));
+      const btn = card.querySelector(".aimore");
+      if (btn) {
+        btn.textContent = open ? "4단계 에이전트 노트 ▴" : "4단계 에이전트 노트 ▾";
+        btn.setAttribute("aria-expanded", String(open));
+      }
+    });
+    list.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const card = ev.target.closest(".aicard");
+      if (!card) return;
+      ev.preventDefault();
+      const nt = card.querySelector(".ainotes");
+      if (!nt) return;
+      const open = nt.hasAttribute("hidden");
+      if (open) nt.removeAttribute("hidden"); else nt.setAttribute("hidden", "");
+      card.setAttribute("aria-expanded", String(open));
+    });
+  }
+})();
 
 /* =====================================================================
    PULSE DESK · 잠금 · 복호화 · 새로고침
@@ -2086,7 +2371,7 @@ async function unlock(pass,remember){
     byId("lock").hidden=true;
     byId("app").hidden=false;
     applyBundle(payload);
-    if(VIEW==="kospi")drawKospi(); else drawCrypto();
+    if(VIEW==="kospi")drawKospi(); else if(VIEW!=="ai")drawCrypto();
     startLoop();
     return true;
   }catch(e){
