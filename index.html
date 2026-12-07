@@ -1363,7 +1363,9 @@ const ERRK=["open_error","close_error","add_error","open_blocked","open_nostop_c
 function ago(iso){if(!iso)return"—";const m=(Date.now()-new Date(iso))/6e4;return m<60?Math.round(m)+"분 전":m<1440?(m/60).toFixed(1)+"시간 전":(m/1440).toFixed(1)+"일 전"}
 function renderSystem(){
  const C=D.crypto||{},K=D.kospi||{},cc=C.conn||{},kc=K.conn||{};
- const tape=D.tape||[];const errs=tape.filter(r=>ERRK.includes(r.kind)||/_error$/.test(r.kind||""));
+ const tape=D.tape||[];
+ const latestOkBal=Math.max(Date.parse(cc.balance_ok_at||(cc.exchange&&cc.exchange.balance_at)||"")||0,tape.reduce((m,r)=>r.kind==="balance_view"?Math.max(m,Date.parse(r.ts)||0):m,0));
+ const errs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&(Date.parse(r.ts)||0)<latestOkBal));
  const held=(C.symbols||[]).filter(s=>s.position);const stopOk=held.filter(s=>s.position.exch_stop_id).length;
  const dot=(c,t)=>`<span class="${c}">● ${t}</span>`;
  const rows=[];
