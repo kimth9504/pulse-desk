@@ -2089,7 +2089,8 @@ function aiHitBlock(label, b, days, band) {
 }
 function aiPct(v) {
   if (v == null || isNaN(v)) return "—";
-  const n = Number(v);
+  let n = Number(Number(v).toFixed(1));          // -0.04 → "-0.0%" 로 보이지 않게
+  if (n === 0) n = 0;
   return (n > 0 ? "+" : "") + n.toFixed(1) + "%";
 }
 function aiFcRow(label, fc, srText) {
