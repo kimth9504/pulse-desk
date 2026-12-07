@@ -797,9 +797,28 @@ footer b{color:var(--muted); font-weight:600}
 #p-0 .aiempty{grid-column:1/-1;color:var(--pdd);font:500 11px var(--sans);padding:18px 10px;text-align:center;border:1px dashed #16343b;border-radius:8px;line-height:1.7;word-break:keep-all}
 #p-0 .aiempty b{color:#ffe6a3}
 #p-0 .aiempty code{font-family:var(--mono);color:#8fd8e6;background:#07161b;padding:1px 4px;border-radius:3px}
+/* 구간별(5·10·15·20년·최대) 유사 구간 통계 — 클래스명은 패널(.p)·색(.g/.r)과 겹치지 않게 */
+#p-0 .aihist{margin-top:6px;border:1px solid var(--pdln2);border-radius:6px;background:#061117;padding:4px 6px 5px}
+#p-0 .ahh,#p-0 .ahr{display:grid;grid-template-columns:1.45fr .95fr .7fr .48fr 1.05fr;column-gap:5px;align-items:baseline;padding:1px 0}
+#p-0 .ahh{font:700 7.5px var(--mono);letter-spacing:.04em;color:#3f6069;border-bottom:1px solid rgba(63,216,255,.12);padding-bottom:2px;margin-bottom:1px}
+#p-0 .ahh .med,#p-0 .ahh .win,#p-0 .ahh .sam,#p-0 .ahh .spn{text-align:right}
+#p-0 .ahr + .ahr{border-top:1px solid rgba(63,216,255,.06)}
+#p-0 .ahr .lab{font:700 9.5px var(--mono);color:#cfeef4;display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}
+#p-0 .ahr .lab i{font:600 7.5px var(--mono);font-style:normal;color:#4d7079}
+#p-0 .ahr .med{font:800 10px var(--mono);text-align:right;letter-spacing:-.01em;color:#9fc3ca}
+#p-0 .ahr .med.g{color:var(--pdg)}
+#p-0 .ahr .med.r{color:var(--pdr)}
+#p-0 .ahr .win{font:700 9px var(--mono);text-align:right;color:#9fc3ca}
+#p-0 .ahr .win.g{color:var(--pdg);opacity:.9}
+#p-0 .ahr .win.r{color:var(--pdr);opacity:.9}
+#p-0 .ahr .sam{font:600 8.5px var(--mono);text-align:right;color:#6f979f}
+#p-0 .ahr .spn{font:600 7.5px var(--mono);text-align:right;color:#4d7079;white-space:nowrap}
+#p-0 .ahr.long{background:rgba(63,216,255,.05);border-radius:4px;box-shadow:inset 2px 0 0 rgba(63,216,255,.45);padding-left:3px}
+#p-0 .aihist > i{display:block;margin-top:3px;font:500 8.5px var(--sans);font-style:normal;color:#4d7079;line-height:1.45;word-break:keep-all}
 @media (max-width:640px){
   #p-0 .aigrid{grid-template-columns:1fr}
   #p-0 .aihit{flex:1 1 100%}
+  #p-0 .ahh,#p-0 .ahr{grid-template-columns:1.35fr 1fr .75fr .5fr 1.05fr;column-gap:4px}
 }
 
 /* ===== PULSE DESK 전용: 잠금 화면 · 새로고침 버튼 ===== */
@@ -1121,7 +1140,7 @@ footer b{color:var(--muted); font-weight:600}
       <div class="grid">
         <div class="p s12">
           <div class="h"><span class="no">AI</span>EXAONE-LITE · AI 점수판<span class="st" id="pd-aiStat">—</span></div>
-          <div class="role"><b>역할</b> Gemini 무료 API의 4단계 에이전트(저널리스트 → 경제학자 → 애널리스트 → 의사결정자)가 대장주·주도주 27종목을 매일 07:30 KST에 1~100점으로 본 결과. 여기에 전략가가 과거 5년 유사 구간(60일선·RSI가 비슷했던 자리)의 1주·4주 실제 수익률 통계를 기준선삼아 예상 범위와 지지·저항을 냅니다. <b>참고용</b>이며 매매 봇의 주문·신호와 무관합니다.</div>
+          <div class="role"><b>역할</b> Gemini 무료 API의 4단계 에이전트(저널리스트 → 경제학자 → 애널리스트 → 의사결정자)가 대장주·주도주 27종목을 매일 07:30 KST에 1~100점으로 본 결과. 여기에 전략가가 과거 유사 구간(60일선·RSI가 비슷했던 자리)의 1주·4주 실제 수익률 통계를 <b>5년·10년·15년·20년·상장 이후 최대</b>로 나눠 기준선삼아 예상 범위와 지지·저항을 냅니다. <b>참고용</b>이며 매매 봇의 주문·신호와 무관합니다.</div>
           <div class="aihits" id="pd-aiHits"></div>
           <p class="aimsg" id="pd-aiNote">—</p>
         </div>
@@ -2094,7 +2113,33 @@ function aiFcBlock(it) {
     sr = bits.join(" · ");
   }
   return '<div class="aifc"><div class="aifch">1주 · 4주 예상 흐름' +
-    "<i>과거 5년 유사 구간 기반</i></div>" + aiFcRow("1주", a, "") + aiFcRow("4주", b, sr) + "</div>";
+    "<i>5·10·15·20년 유사 구간 기반</i></div>" + aiFcRow("1주", a, "") + aiFcRow("4주", b, sr) + "</div>";
+}
+function aiSign(v) { return v == null || isNaN(v) ? "" : (v > 0 ? "g" : v < 0 ? "r" : ""); }
+/* 구간별(5·10·15·20년·상장 이후 최대) 유사 구간 통계 — 기간을 나란히 비교 */
+function aiHistBlock(it) {
+  const h = it.hist;
+  if (!h || !Array.isArray(h.periods) || !h.periods.length) return "";
+  const rows = h.periods.map(function (p, i) {
+    const b = p.ret_4w || {};
+    const last = i === h.periods.length - 1 && h.periods.length > 1;
+    const lab = p.key === "max" ? "최대 " + Number(p.years || 0).toFixed(1) + "년" : (p.label || p.key);
+    const span = (p.from && p.to) ? (p.from.slice(2, 7).replace("-", ".") + "~" + p.to.slice(2, 7).replace("-", ".")) : "";
+    return '<div class="ahr' + (last ? " long" : "") + '">' +
+      '<span class="lab">' + esc(lab) + (p.match_n != null ? '<i>n' + p.match_n + "</i>" : "") + '</span>' +
+      '<span class="med ' + aiSign(b.median) + '">' + aiPct(b.median) + '</span>' +
+      '<span class="win ' + (b.win != null && b.win >= 50 ? "g" : b.win != null ? "r" : "") + '">' +
+        (b.win != null ? Number(b.win).toFixed(0) + "%" : "—") + "</span>" +
+      '<span class="sam">' + (b.n != null ? b.n : "—") + "</span>" +
+      '<span class="spn">' + span + "</span>" +
+    "</div>";
+  }).join("");
+  return '<div class="aihist">' +
+    '<div class="ahh"><span class="lab">기간</span><span class="med">4주 중앙값</span>' +
+      '<span class="win">상승률</span><span class="sam">표본</span><span class="spn">구간</span></div>' +
+    rows +
+    '<i>60일선·RSI가 지금과 비슷했던 날의 실제 4주 뒤 결과 — 5년은 최근 5년, ' +
+      '길게 잡은 구간일수록 2008·2011·2018·2022년 하락장을 포함합니다.</i></div>';
 }
 function aiNotesHtml(it) {
   const n = it.agent_notes || {};
@@ -2126,6 +2171,7 @@ function aiCard(it) {
       (it.news_count != null ? "<span>뉴스</span><b>" + it.news_count + "</b>" : "") + "</div>" +
     '<ol class="ailines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" +
     aiFcBlock(it) +
+    aiHistBlock(it) +
     '<div class="airisk">⚠ ' + esc(it.risk_1line || "—") + "</div>" +
     '<button class="aimore" type="button" aria-expanded="false">4단계 에이전트 노트 ▾</button>' +
     aiNotesHtml(it) + "</article>";
