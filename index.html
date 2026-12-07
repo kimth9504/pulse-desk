@@ -735,6 +735,7 @@ footer b{color:var(--muted); font-weight:600}
 #p-0 .aihit .v{display:block;font:800 19px var(--mono);line-height:1.15;color:#eafff6}
 #p-0 .aihit .v small{font:700 9px var(--mono);color:var(--pdd);margin-left:4px}
 #p-0 .aihit .s{display:block;font:500 9px var(--mono);color:var(--pdd)}
+#p-0 .aihit .sb{display:block;margin-top:1px;font:600 9px var(--mono);color:#8fd8e6}
 #p-0 .aihit.good .v{color:var(--pdg);text-shadow:0 0 10px rgba(57,255,156,.35)}
 #p-0 .aihit.bad .v{color:var(--pdr);text-shadow:0 0 10px rgba(255,59,107,.3)}
 #p-0 .aihit.wait .v{color:var(--pdy);font-size:14px}
@@ -771,6 +772,20 @@ footer b{color:var(--muted); font-weight:600}
 #p-0 .airw .r{color:var(--pdr)}
 #p-0 .ailines{margin:0;padding:0 0 0 14px;font:500 10.5px var(--sans);color:#c3dde1;line-height:1.5}
 #p-0 .ailines li{margin:2px 0;word-break:keep-all}
+/* 1주·4주 예상 흐름 박스 */
+#p-0 .aifc{margin-top:6px;border:1px solid var(--pdln2);border-radius:6px;background:#071218;padding:4px 6px 5px}
+#p-0 .aifch{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font:700 8.5px var(--mono);letter-spacing:.06em;color:var(--pdd);margin-bottom:2px}
+#p-0 .aifch i{font:500 8px var(--mono);font-style:normal;letter-spacing:0;color:#4d7079}
+#p-0 .aifcr{display:grid;grid-template-columns:22px auto 1fr;column-gap:6px;row-gap:1px;align-items:baseline;padding:3px 0 1px}
+#p-0 .aifcr + .aifcr{border-top:1px solid rgba(63,216,255,.1)}
+#p-0 .aifcr .k{font:700 9px var(--mono);color:#7fb6bd}
+#p-0 .aifcr .rg{font:800 12px var(--mono);letter-spacing:-.01em;white-space:nowrap}
+#p-0 .aifcr.bull .rg{color:var(--pdg)}
+#p-0 .aifcr.bear .rg{color:var(--pdr)}
+#p-0 .aifcr.neut .rg{color:var(--pdy)}
+#p-0 .aifcr .tag{justify-self:start;font:700 7.5px var(--mono);font-style:normal;color:#8fd8e6;border:1px solid rgba(63,216,255,.3);border-radius:3px;padding:0 3px}
+#p-0 .aifcr .sc{grid-column:1/-1;font:500 10px var(--sans);color:#c3dde1;line-height:1.45;word-break:keep-all}
+#p-0 .aifcr .sr{grid-column:1/-1;font:600 9.5px var(--mono);color:#9fc3ca}
 #p-0 .airisk{margin-top:5px;font:500 10px var(--sans);color:#ffc2cd;background:rgba(255,59,107,.07);border-left:2px solid rgba(255,59,107,.55);border-radius:4px;padding:3px 6px;line-height:1.45;word-break:keep-all}
 #p-0 .aimore{margin-top:6px;width:100%;text-align:left;background:none;border:1px dashed #1b414a;border-radius:5px;color:#7fb6bd;font:600 9.5px var(--mono);padding:3px 6px;cursor:pointer}
 #p-0 .aimore:hover{border-color:rgba(63,216,255,.5);color:#bfefff}
@@ -1106,7 +1121,7 @@ footer b{color:var(--muted); font-weight:600}
       <div class="grid">
         <div class="p s12">
           <div class="h"><span class="no">AI</span>EXAONE-LITE · AI 점수판<span class="st" id="pd-aiStat">—</span></div>
-          <div class="role"><b>역할</b> Gemini 무료 API의 4단계 에이전트(저널리스트 → 경제학자 → 애널리스트 → 의사결정자)가 대장주·주도주 27종목을 매일 07:30 KST에 1~100점으로 본 결과. <b>참고용</b>이며 매매 봇의 주문·신호와 무관합니다.</div>
+          <div class="role"><b>역할</b> Gemini 무료 API의 4단계 에이전트(저널리스트 → 경제학자 → 애널리스트 → 의사결정자)가 대장주·주도주 27종목을 매일 07:30 KST에 1~100점으로 본 결과. 여기에 전략가가 과거 5년 유사 구간(60일선·RSI가 비슷했던 자리)의 1주·4주 실제 수익률 통계를 기준선삼아 예상 범위와 지지·저항을 냅니다. <b>참고용</b>이며 매매 봇의 주문·신호와 무관합니다.</div>
           <div class="aihits" id="pd-aiHits"></div>
           <p class="aimsg" id="pd-aiNote">—</p>
         </div>
@@ -2033,7 +2048,7 @@ function aiChg(v) {
   return '<span class="' + (v > 0 ? "g" : v < 0 ? "r" : "") + '">' + (v > 0 ? "+" : "") +
     Number(v).toFixed(2) + "%</span>";
 }
-function aiHitBlock(label, b, days) {
+function aiHitBlock(label, b, days, band) {
   let cls = "wait", v = "—", s = "아직 채점 전";
   if (b && b.n > 0) {
     cls = (b.rate != null && b.rate >= 50) ? "good" : "bad";
@@ -2043,8 +2058,43 @@ function aiHitBlock(label, b, days) {
     v = "D+" + (days == null ? "0" : days);
     s = "검증 누적 중 · 대기 " + b.pending + "건";
   }
+  let sub = "";
+  if (band && band.n > 0) {
+    sub = '<span class="sb">예상 범위 적중 ' + Number(band.rate).toFixed(1) + "% · " +
+      band.hit + "/" + band.n + "</span>";
+  } else if (band && band.pending > 0) {
+    sub = '<span class="sb">범위 채점 대기 ' + band.pending + "건</span>";
+  }
   return '<div class="aihit ' + cls + '"><span class="k">' + label + '</span>' +
-    '<span class="v">' + v + '</span><span class="s">' + s + "</span></div>";
+    '<span class="v">' + v + '</span><span class="s">' + s + "</span>" + sub + "</div>";
+}
+function aiPct(v) {
+  if (v == null || isNaN(v)) return "—";
+  const n = Number(v);
+  return (n > 0 ? "+" : "") + n.toFixed(1) + "%";
+}
+function aiFcRow(label, fc, srText) {
+  if (!fc || fc.min_pct == null || fc.max_pct == null) return "";
+  const lo = Number(fc.min_pct), hi = Number(fc.max_pct), mid = (lo + hi) / 2;
+  const cls = mid > 0.3 ? "bull" : (mid < -0.3 ? "bear" : "neut");
+  return '<div class="aifcr ' + cls + '"><span class="k">' + label + "</span>" +
+    '<b class="rg">' + aiPct(lo) + " ~ " + aiPct(hi) + "</b>" +
+    (fc.src === "stat" ? '<i class="tag">과거통계</i>' : "") +
+    (fc.scenario ? '<span class="sc">' + esc(fc.scenario) + "</span>" : "") +
+    (srText ? '<span class="sr">' + srText + "</span>" : "") + "</div>";
+}
+function aiFcBlock(it) {
+  const a = it.forecast_1w, b = it.forecast_4w;
+  if (!a && !b) return "";
+  let sr = "";
+  if (b) {
+    const bits = [];
+    if (b.support && b.support !== "—") bits.push("지지 " + esc(b.support));
+    if (b.resistance && b.resistance !== "—") bits.push("저항 " + esc(b.resistance));
+    sr = bits.join(" · ");
+  }
+  return '<div class="aifc"><div class="aifch">1주 · 4주 예상 흐름' +
+    "<i>과거 5년 유사 구간 기반</i></div>" + aiFcRow("1주", a, "") + aiFcRow("4주", b, sr) + "</div>";
 }
 function aiNotesHtml(it) {
   const n = it.agent_notes || {};
@@ -2075,6 +2125,7 @@ function aiCard(it) {
       (it.ret_20d != null ? "<span>20일</span>" + aiChg(it.ret_20d) : "") +
       (it.news_count != null ? "<span>뉴스</span><b>" + it.news_count + "</b>" : "") + "</div>" +
     '<ol class="ailines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" +
+    aiFcBlock(it) +
     '<div class="airisk">⚠ ' + esc(it.risk_1line || "—") + "</div>" +
     '<button class="aimore" type="button" aria-expanded="false">4단계 에이전트 노트 ▾</button>' +
     aiNotesHtml(it) + "</article>";
@@ -2110,8 +2161,11 @@ function renderAi() {
   if (hits) {
     const h7 = scope ? scope["7d"] : hz["7d"];
     const h28 = scope ? scope["28d"] : hz["28d"];
-    hits.innerHTML = aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 7일 적중률", h7, days) +
-      aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 28일 적중률", h28, days);
+    const bandAll = s.band || {};
+    const b7 = scope ? scope["band_7d"] : bandAll["7d"];
+    const b28 = scope ? scope["band_28d"] : bandAll["28d"];
+    hits.innerHTML = aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 7일 적중률", h7, days, b7) +
+      aiHitBlock((AIF === "ALL" ? "전체" : AI_LABEL[AIF]) + " · 28일 적중률", h28, days, b28);
   }
 
   // 안내 문구
@@ -2141,7 +2195,7 @@ function renderAi() {
       msg = "기준일 " + esc(a.date || "—") + " · " + esc(a.engine || "—") + " · " +
         (a.items || []).length + "종목" +
         (cov.requested ? " (성공 " + (cov.ok || 0) + "/" + cov.requested + ")" : "") +
-        " · 7일·28일 채점은 실제 종가 기준 · 점수 높은 순 · <b>매매 신호 아님(참고용)</b>" +
+        " · 7일·28일 채점은 실제 종가 기준 · 방향·예상 범위를 함께 채점 · 점수 높은 순 · <b>매매 신호 아님(참고용)</b>" +
         (bad.length ? " · 분석 실패: " + esc(bad.slice(0, 5).join(", ")) +
           (bad.length > 5 ? " 외 " + (bad.length - 5) : "") : "");
     }
