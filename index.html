@@ -2123,12 +2123,14 @@ function aiHistBlock(it) {
   if (!h || !Array.isArray(h.periods) || !h.periods.length) return "";
   const rows = h.periods.map(function (p, i) {
     const b = p.ret_4w || {};
+    // 색은 반올림한 값 기준(0.04% 를 빨강으로 칠하지 않게)
+    const med = b.median == null ? null : Number(Number(b.median).toFixed(1));
     const last = i === h.periods.length - 1 && h.periods.length > 1;
     const lab = p.key === "max" ? "최대 " + Number(p.years || 0).toFixed(1) + "년" : (p.label || p.key);
     const span = (p.from && p.to) ? (p.from.slice(2, 7).replace("-", ".") + "~" + p.to.slice(2, 7).replace("-", ".")) : "";
     return '<div class="ahr' + (last ? " long" : "") + '">' +
       '<span class="lab">' + esc(lab) + (p.match_n != null ? '<i>n' + p.match_n + "</i>" : "") + '</span>' +
-      '<span class="med ' + aiSign(b.median) + '">' + aiPct(b.median) + '</span>' +
+      '<span class="med ' + aiSign(med) + '">' + aiPct(med) + '</span>' +
       '<span class="win ' + (b.win != null && b.win >= 50 ? "g" : b.win != null ? "r" : "") + '">' +
         (b.win != null ? Number(b.win).toFixed(0) + "%" : "—") + "</span>" +
       '<span class="sam">' + (b.n != null ? b.n : "—") + "</span>" +
