@@ -1381,7 +1381,9 @@ const ERRK=["open_error","close_error","add_error","open_blocked","open_nostop_c
 function ago(iso){if(!iso)return"—";const m=(Date.now()-new Date(iso))/6e4;return m<60?Math.round(m)+"분 전":m<1440?(m/60).toFixed(1)+"시간 전":(m/1440).toFixed(1)+"일 전"}
 function renderSystem(){
  const C=D.crypto||{},K=D.kospi||{},cc=C.conn||{},kc=K.conn||{};
- const tape=D.tape||[];const errs=tape.filter(r=>ERRK.includes(r.kind)||/_error$/.test(r.kind||""));
+ const tape=D.tape||[];
+ const latestOkBal=tape.reduce((m,r)=>r.kind==="balance_view"&&r.ts>m?r.ts:m,"");
+ const errs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&r.ts<latestOkBal));
  const held=(C.symbols||[]).filter(s=>s.position);const stopOk=held.filter(s=>s.position.exch_stop_id).length;
  const dot=(c,t)=>`<span class="${c}">● ${t}</span>`;
  const rows=[];
@@ -1614,13 +1616,16 @@ function renderKospi(){
  $("#lbNow").innerHTML=U.length?`지금: <b class="g">${U.length}종목</b> 중 상위 ${K.slots||3} = ${topNames||"—"}`:`지금: <b class="y">순위 기록 없음</b> — 다음 주식 사이클부터`;
  // K5 plan
  const nm=c=>(U.find(u=>u.code===c)||{}).name||c;const sells=K.sells||[],acts=K.actions||[];
+ const passU=U.filter(u=>(u.mom_pct||0)>0&&(u.ema50_gap||0)>0);
+ const freeSlots=Math.max(0,(K.slots||3)-held.length);
+ const okTag=(ok,txt)=>ok?`<span class="g">● 충족</span> <span class="dim">${txt}</span>`:`<span class="r">● 미충족</span> <span class="dim">${txt}</span>`;
  $("#plSt").className="st "+(acts.length?"run":"off");$("#plSt").textContent=acts.length?"주문 "+acts.length+"건":"주문 없음";
- $("#plan").innerHTML=`<table><tr><th>구분</th><th>내용</th></tr>
-  <tr><td>게이트</td><td class="${g.ok?"g":"r"}">${g.ok==null?"—":g.ok?"ON · 신규 매수 가능":"OFF · 신규 매수 금지"}</td></tr>
-  <tr><td>교체</td><td>${K.rebalance?'<b class="g">오늘 교체</b>':"이번엔 교체 없음 · 남은 "+(K.countdown==null?"—":K.countdown)+"거래일"}</td></tr>
-  <tr><td>매도</td><td>${sells.length?sells.map(x=>`<span class="r">${esc(nm(x[0]))}</span> <span class="dim">(${esc(x[1])})</span>`).join("<br>"):'<span class="dim">없음</span>'}</td></tr>
-  <tr><td>매수 대상</td><td>${tg.length?tg.map(c=>`<span class="g">${esc(nm(c))}</span>`).join(", "):'<span class="dim">없음</span>'}</td></tr>
-  <tr><td>이번 주문</td><td>${acts.length?acts.map(a=>`${a.act==="open"?'<span class="g">매수</span>':'<span class="r">매도</span>'} ${esc(a.name||a.code)} ${a.qty}주`).join("<br>"):'<span class="dim">없음</span>'}</td></tr></table>`;
+ $("#plan").innerHTML=`<table><tr><th>매수 조건</th><th>판정 · 현재 수치</th></tr>
+  <tr><td>① 시장 게이트 (KOSPI &gt; EMA200)</td><td>${g.index?okTag(!!g.ok,`${fmt(g.index)} vs ${fmt(g.ema200)} (${sgn(g.gap_pct)})`):'<span class="dim">—</span>'}</td></tr>
+  <tr><td>② 교체일 (10거래일 주기)</td><td>${okTag(!!K.rebalance,K.rebalance?"오늘 교체일":(K.countdown==null?"—":K.countdown+"거래일 남음"))}</td></tr>
+  <tr><td>③ 상승 후보 (126일&gt;0 &amp; EMA50↑)</td><td>${U.length?okTag(passU.length>0,passU.length+"종목"+(passU.length?" ("+passU.slice(0,3).map(u=>esc(u.name)).join(", ")+")":"")):'<span class="dim">—</span>'}</td></tr>
+  <tr><td>④ 빈 슬롯 (최대 ${K.slots||3}종목)</td><td>${okTag(freeSlots>0,freeSlots+"/"+(K.slots||3)+" 빈 슬롯")}</td></tr>
+  <tr><td>이번 매도 · 매수</td><td>매도 ${sells.length?sells.map(x=>`<span class="r">${esc(nm(x[0]))}</span>(${esc(x[1])})`).join(", "):"0건"} · 매수 ${acts.length?acts.filter(a=>a.act==="open").map(a=>`<span class="g">${esc(a.name||a.code)}</span> ${a.qty}주`).join(", ")||"0건":"0건"}</td></tr></table>`;
  $("#plNow").innerHTML=`지금: <b class="${acts.length?"g":"y"}">${acts.length?"주문 "+acts.length+"건":"이번 주문 없음"}</b> · 교체까지 ${K.countdown==null?"—":K.countdown+"거래일"}`;
  renderTape("#kTape",(D.tape||[]).filter(r=>/^kospi/.test(r.kind||"")));
 }
