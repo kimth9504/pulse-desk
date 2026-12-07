@@ -1382,8 +1382,8 @@ function ago(iso){if(!iso)return"—";const m=(Date.now()-new Date(iso))/6e4;ret
 function renderSystem(){
  const C=D.crypto||{},K=D.kospi||{},cc=C.conn||{},kc=K.conn||{};
  const tape=D.tape||[];
- const latestOkBal=tape.reduce((m,r)=>r.kind==="balance_view"&&r.ts>m?r.ts:m,"");
- const errs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&r.ts<latestOkBal));
+ const latestOkBal=Math.max(Date.parse(cc.balance_ok_at||(cc.exchange&&cc.exchange.balance_at)||"")||0,tape.reduce((m,r)=>r.kind==="balance_view"?Math.max(m,Date.parse(r.ts)||0):m,0));
+ const errs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&(Date.parse(r.ts)||0)<latestOkBal));
  const held=(C.symbols||[]).filter(s=>s.position);const stopOk=held.filter(s=>s.position.exch_stop_id).length;
  const dot=(c,t)=>`<span class="${c}">● ${t}</span>`;
  const rows=[];
