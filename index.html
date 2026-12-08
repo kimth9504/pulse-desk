@@ -898,6 +898,68 @@ footer b{color:var(--muted); font-weight:600}
   background:#0a1120;color:var(--muted);font-size:13px;line-height:1}
 .lock-now:hover{border-color:rgba(255,77,109,.5);color:#ffb3c0}
 
+
+/* ===== PC 전용(1101px 이상): 크게 · 화면 가득 · 빈칸 없이. 모바일/태블릿은 그대로 ===== */
+@media (min-width:1101px){
+  .wrap,.top-in,.tabbar .tabs-in{zoom:1.22; max-width:none}
+  .wrap{padding:0 8px 10px}
+  .qs{margin-top:6px; padding:8px 10px}
+  .qs-card{grid-template-columns:72px minmax(0,1fr); padding:8px 12px 8px 14px}
+  .qs-bot svg{width:72px; height:72px}
+  .qs-name{font-size:14px} .qs-sum{font-size:12px; margin-top:4px}
+  #p-0{display:flex; flex-direction:column; margin-top:6px; padding:8px}
+  #p-0 .pdtitle,#p-0 .pdbanner{display:none!important}   /* 상단 머리글과 겹치는 제목·안내문 */
+  #p-0 .pd-sysgrid{order:1} #p-0 .pd-ledgergrid{order:2; margin-top:0!important}
+
+  /* 글자 */
+  #p-0 .h{font-size:11px}
+  #p-0 .role{font-size:11.5px; color:#8fadb3}
+  #p-0 .sub,#p-0 .pdmeta,#p-0 .pdnote{font-size:11px; color:#7fa0a7}
+  #p-0 .now,#p-0 .empty{font-size:12px}
+  #p-0 table{font-size:12px} #p-0 th{font-size:10.5px; color:#7fa0a7}
+  #p-0 .ck{font-size:12.5px} #p-0 .ck .need{font-size:11px; color:#7fa0a7}
+  #p-0 .tape{font-size:11.5px}
+  #p-0 .stat4{font-size:10.5px; color:#7fa0a7} #p-0 .stat4 b{font-size:18px}
+  #p-0 .big{font-size:34px}
+  #p-0 .seg button{font-size:12px}
+
+  /* 패널 안: 남는 높이는 내용이 채우고 "지금" 줄은 바닥에 */
+  #p-0 .grid>.p{display:flex; flex-direction:column}
+  #p-0 .grid>.p>canvas{flex:none}
+  #p-0 .grid>.p>.now{margin-top:auto}
+  #p-0 #pd-checks,#p-0 #pd-scan{flex:1; display:flex; flex-direction:column; justify-content:space-evenly}
+  #p-0 #pd-tickets{flex:1; display:flex; flex-direction:column; justify-content:center; margin-bottom:6px}
+  #p-0 #pd-tickets>.empty{flex:1; display:flex; flex-direction:column; justify-content:center}
+  #p-0 #pd-tape{flex:1 1 0; height:auto; min-height:150px}
+  #p-0 #pd-scan{font-size:13px}
+
+  /* 코인 화면 배치 */
+  #p-0 #pd-viewCrypto>.grid{grid-template-areas:
+    "w w w g g g g r r r r r"
+    "t t t t t t t t e e e e"
+    "o o o o o p p p p v v v"
+    "o o o o o c c c c c c c"
+    "s s s s s j j j j j j j"}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(1){grid-area:w}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(2){grid-area:g}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(3){grid-area:r}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(4){grid-area:t}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(5){grid-area:e}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(6){grid-area:o}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(7){grid-area:p}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(8){grid-area:v}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(9){grid-area:s}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(10){grid-area:c}
+  #p-0 #pd-viewCrypto>.grid>.p:nth-child(11){grid-area:j}
+  #p-0 #pd-acts{width:100%}
+  #p-0 .grid>.p>*:nth-last-child(2){margin-bottom:6px}
+  /* 기록이 없는 칸은 안내 상자가 남는 높이를 채운다 */
+  #p-0 .grid>.p>.empty,#p-0 .grid>.p>div:has(>.empty:only-child){flex:1;display:flex;flex-direction:column;justify-content:center}
+  #p-0 .grid>.p>div:has(>.empty:only-child)>.empty{flex:1;display:flex;flex-direction:column;justify-content:center}
+}
+@media (min-width:1500px){ .wrap,.top-in,.tabbar .tabs-in{zoom:1.35} }
+@media (min-width:1800px){ .wrap,.top-in,.tabbar .tabs-in{zoom:1.48} }
+@media (min-width:2400px){ .wrap,.top-in,.tabbar .tabs-in{zoom:1.8} }
 </style>
 </head>
 <body>
@@ -1149,7 +1211,7 @@ footer b{color:var(--muted); font-weight:600}
     </div>
 
     <!-- ============ 공통 00 · SYSTEM ============ -->
-    <div class="grid">
+    <div class="grid pd-sysgrid">
       <div class="p s12">
         <div class="h"><span class="no">00</span>SYSTEM · API 연결 상태<span class="st" id="pd-sysSt">—</span></div>
         <div class="role"><b>역할</b> 시세·거래소·증권사 연결, 실전/모의 잠금, 예약 손절, 최근 오류를 한 줄씩 점검</div>
@@ -1322,7 +1384,7 @@ footer b{color:var(--muted); font-weight:600}
     </div>
 
     <!-- ============ 12 · TRADE LEDGER (매매일지) ============ -->
-    <div class="grid" style="margin-top:8px">
+    <div class="grid pd-ledgergrid" style="margin-top:8px">
       <div class="p s12 lkpanel" id="pd-ledgerCard">
         <div class="h"><span class="no">12</span>TRADE LEDGER · 매매일지<span class="sp" style="flex:1"></span><span class="mono dim" id="pd-ledgerCnt">0건</span></div>
         <div class="role"><b>역할</b> 진입·불타기·청산·손절 체결을 시간순으로 쌓는 누적 장부 (코인/주식 필터)</div>
@@ -1370,7 +1432,7 @@ let DEMO={},REAL={};   // pulse-desk: 내장 예시·스냅샷 없음 — 데이
 
 /* ---------- 캔버스: 크기·해상도 바뀌면 다시 만든다(깨짐 방지) ---------- */
 const CV={};
-function cv(id){const c=typeof id==="string"?$("#"+id):id;const k=c.id||("spk_"+(c.dataset.c||""));const r=Math.max(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth),h=+c.getAttribute("height");
+function cv(id){const c=typeof id==="string"?$("#"+id):id;const k=c.id||("spk_"+(c.dataset.c||""));const r=Math.max(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth),h=+(c.dataset.h||(c.dataset.h=c.getAttribute("height")));
  let o=CV[k];if(!o||o.c!==c||o.w!==w||o.r!==r){c.width=Math.max(1,Math.round(w*r));c.height=Math.round(h*r);c.style.height=h+"px";const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);o=CV[k]={x,w,h,r,c}}
  o.x.clearRect(0,0,o.w,o.h);return o}
 const vis=el=>el.offsetParent!==null;
@@ -1953,11 +2015,11 @@ function renderLedger(){
   $("#lkSum").innerHTML=
     card("코인 · USDT",coin.length+"건",coinPnl+" · 수수료 "+(cs.fee===null?"—":fmt(cs.fee)))+
     card("국내주식 · 원",stock.length+"건",stockPnl+" · 수수료 "+(ss.fee===null?"—":fmt(Math.round(ss.fee),0)))+
-    card("미국주식 · USD",us.length+"건",usPnl+" · 수수료 "+(us.fee===null?"—":fmt(us.fee)))+
+    card("미국주식 · USD",us.n+"건",usPnl+" · 수수료 "+(us.fee===null?"—":fmt(us.fee)))+
     card("전체",trades.length+"건","청산·손절 "+ts.closed+"건 · 승률 "+rate);
   $("#lkNote").textContent=trades.length?"최근 체결 "+tWhen(trades[0].ts):"체결 기록 없음";
   $("#lkNow").innerHTML=trades.length?
-    '지금: <b class="g">누적 '+trades.length+'건</b> · 코인 '+coin.length+' · 국내 '+stock.length+' · 미국 '+us.length+' · 이번 화면 '+rows.length+'건':
+    '지금: <b class="g">누적 '+trades.length+'건</b> · 코인 '+coin.length+' · 국내 '+stock.length+' · 미국 '+us.n+' · 이번 화면 '+rows.length+'건':
     '지금: <b class="y">체결 기록 없음</b> — 봇이 진입·청산을 기록하면 여기에 한 줄씩 쌓입니다';
   if(!trades.length){
     $("#lkBody").innerHTML='<div class="lk-empty"><div class="ico">📒</div><b>아직 체결된 모의 거래가 없습니다 (신호 대기 중)</b><span>'+
@@ -2002,7 +2064,32 @@ function renderLedger(){
   });
 });
 
-function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();renderAi();}
+function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();renderAi();fitSoon();}
+
+/* ---------- PC 전용: 차트가 패널의 남는 높이를 채우도록 높이를 맞춘다(그리기 로직은 그대로) ---------- */
+const FIT_IDS=["pd-cEq","pd-cGate","pd-cTape","pd-cOrb","pd-cVault","pd-kChart","pd-uChart"];
+const FIT_BASE={};
+const FIT_WIDE={"pd-cEq":96,"pd-cGate":150,"pd-cTape":390,"pd-cOrb":320,"pd-cVault":170,"pd-kChart":220,"pd-uChart":170};  /* PC 기본 높이 */
+FIT_IDS.forEach(id=>{const c=document.getElementById(id);if(c)FIT_BASE[id]=+(c.dataset.h||c.getAttribute("height"))});
+let fitT=0;
+function fitCharts(){
+  const wide=matchMedia("(min-width:1101px)").matches;
+  const list=FIT_IDS.map(id=>document.getElementById(id)).filter(c=>c&&c.offsetParent!==null);
+  const set=(c,h)=>{if(+c.dataset.h===h&&c.style.height===h+"px")return;c.dataset.h=h;c.style.height=h+"px";delete CV[c.id]};
+  if(!wide&&!list.some(c=>c.dataset.h&&+c.dataset.h!==FIT_BASE[c.id]))return;   /* 모바일은 손대지 않는다 */
+  list.forEach(c=>set(c,wide?FIT_WIDE[c.id]:FIT_BASE[c.id]));
+  if(!wide)return;
+  list.forEach(c=>{
+    const p=c.closest(".p"),now=p&&p.querySelector(":scope>.now");if(!now)return;
+    now.style.marginTop="6px";
+    const last=p.lastElementChild;
+    const free=Math.floor(p.clientHeight-(last.offsetTop+last.offsetHeight)-parseFloat(getComputedStyle(p).paddingBottom));
+    now.style.marginTop="";
+    if(free>2)set(c,FIT_WIDE[c.id]+free);
+  });
+}
+function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitCharts,60)}
+addEventListener("resize",fitSoon);
 
 /* ---------- 애니메이션 루프: 화면 밖·백그라운드에서는 멈춘다 ---------- */
 let RAF=0,RUNNING=false,LASTT=0,LASTD=0;
