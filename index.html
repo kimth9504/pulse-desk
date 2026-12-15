@@ -428,6 +428,9 @@ footer b{color:var(--muted); font-weight:600}
 #p-0 .pdtitle .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(57,255,156,.45),transparent);margin-left:4px}
 @media (max-width:400px){#p-0 .pdtitle .tb b{font-size:11.5px;letter-spacing:.04em}}
 #p-0 .pdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+#p-0 .booktabs{flex:none}
+#p-0 .booknote{font:500 10px var(--mono);color:var(--pdy,#ffd24a)}
+@media (max-width:640px){#p-0 .booktabs{order:2}#p-0 .booknote{order:3;flex-basis:100%}}
 #p-0 .pdbar #pd-hb{width:120px;height:22px;margin-left:auto;opacity:.85;display:block}
 #p-0 .seg{display:inline-flex;border:1px solid var(--pdln);border-radius:8px;background:#060d10;padding:0;gap:0;overflow:hidden}
 #p-0 .seg button{
@@ -1177,6 +1180,11 @@ footer b{color:var(--muted); font-weight:600}
         <button id="pd-tabUs" type="button" aria-pressed="false">미국주식</button>
         <button id="pd-tabAi" type="button" aria-pressed="false">AI 점수판</button>
       </div>
+      <div class="seg booktabs" role="group" aria-label="장부 선택">
+        <button id="pd-bookPaper" type="button" aria-pressed="true">모의투자</button>
+        <button id="pd-bookLive" type="button" aria-pressed="false">실투자</button>
+      </div>
+      <span class="booknote" id="pd-bookNote"></span>
       <canvas id="pd-hb" height="22" aria-hidden="true"></canvas>
     </div>
     <div class="pdmeta">
@@ -1422,6 +1430,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",
 const COL={g:"#39ff9c",r:"#ff3b6b",y:"#ffd24a",c:"#3fd8ff",m:"#c86bff",d:"#5d7f86",ln:"#12323a",grid:"#0f2a30"};
 const MMR=0.005;               // 유지증거금률(봇 config 기준) — 청산가 추정용
 let D=null,SRC="real",SEL="BTC",SIDE=null,T=0,VIEW="crypto",LK_FILTER="all",LEDGER_META={};
+let BOOK="paper";   // paper=모의투자 장부(ledger) · live=실투자 장부(ledger_live)
 let TF="4h";                    // PRICE TAPE 시간대: "1h" · "4h"(기본) · "1d"
 const TF_LABEL={"1h":"1시간","4h":"4시간","1d":"일봉"};
 const TF_UNIT={"1h":"1시간봉","4h":"4시간봉","1d":"일봉"};
@@ -1501,6 +1510,10 @@ function mktFromHash(){
   const seg=(location.hash||"").replace(/^#/,"").split("/");
   return seg[1]==="us"?"us":(seg[1]==="kospi"?"kospi":(seg[1]==="ai"?"ai":"crypto"));
 }
+function bookFromHash(){
+  const seg=(location.hash||"").replace(/^#/,"").split("/");
+  return seg[0]==="live"?"live":"paper";
+}
 function setView(v){
   VIEW=v;const k=(v==="kospi"),u=(v==="us"),a=(v==="ai");
   $("#viewCrypto").hidden=k||u||a;$("#viewKospi").hidden=!k;$("#viewUs").hidden=!u;$("#viewAi").hidden=!a;
@@ -1510,11 +1523,11 @@ function setView(v){
   $("#tabAi").setAttribute("aria-pressed",String(a));
   renderAll();
 }
-$("#tabCrypto").addEventListener("click",()=>{if(location.hash!=="#live/crypto")location.hash="#live/crypto"});
-$("#tabKospi").addEventListener("click",()=>{if(location.hash!=="#live/kospi")location.hash="#live/kospi"});
-$("#tabUs").addEventListener("click",()=>{if(location.hash!=="#live/us")location.hash="#live/us"});
-$("#tabAi").addEventListener("click",()=>{if(location.hash!=="#live/ai")location.hash="#live/ai"});
-addEventListener("hashchange",()=>{setView(mktFromHash())});
+$("#tabCrypto").addEventListener("click",()=>{const h="#"+BOOK+"/crypto";if(location.hash!==h)location.hash=h});
+$("#tabKospi").addEventListener("click",()=>{const h="#"+BOOK+"/kospi";if(location.hash!==h)location.hash=h});
+$("#tabUs").addEventListener("click",()=>{const h="#"+BOOK+"/us";if(location.hash!==h)location.hash=h});
+$("#tabAi").addEventListener("click",()=>{const h="#"+BOOK+"/ai";if(location.hash!==h)location.hash=h});
+addEventListener("hashchange",()=>{const b=bookFromHash();if(b!==BOOK&&BUNDLE){BOOK=b;applyBundle(BUNDLE)}setView(mktFromHash())});
 let rz=null;
 addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(renderAll,140)});
 
@@ -2441,7 +2454,14 @@ async function decryptPayload(blob,pass){
 /* ---------- 복호화된 장부를 화면에 붙인다 ---------- */
 function applyBundle(payload){
   BUNDLE=payload||{};
-  const led=(BUNDLE.ledger&&typeof BUNDLE.ledger==="object")?BUNDLE.ledger:BUNDLE;
+  const paperLed=(BUNDLE.ledger&&typeof BUNDLE.ledger==="object")?BUNDLE.ledger:BUNDLE;
+  const liveLed=(BUNDLE.ledger_live&&typeof BUNDLE.ledger_live==="object")?BUNDLE.ledger_live:null;
+  if(BOOK==="live"&&liveLed&&!liveLed.ai_scores&&paperLed.ai_scores)liveLed.ai_scores=paperLed.ai_scores;
+  const led=BOOK==="live"?(liveLed||{}):paperLed;
+  const bp=byId("pd-bookPaper"),bl=byId("pd-bookLive"),bn=byId("pd-bookNote");
+  if(bp)bp.setAttribute("aria-pressed",String(BOOK!=="live"));
+  if(bl)bl.setAttribute("aria-pressed",String(BOOK==="live"));
+  if(bn)bn.textContent=BOOK==="live"?(liveLed?"실투자 장부 보는 중":"실투자 장부 없음 — 아직 실투자 꺼짐 (모의투자 탭에서 확인)"):"모의투자 장부 보는 중";
   D=normalize(led);
   SRC="real";LEDGER_META={origin:"enc"};
 
@@ -2542,6 +2562,18 @@ function paintQS(){
   const src=byId("qsSrc");
   if(src)src.textContent="복호화된 연결 기록";
 }
+
+/* ---------- 모의/실투자 장부 전환 ---------- */
+function setBook(b){
+  BOOK=(b==="live")?"live":"paper";
+  const h="#"+BOOK+"/"+VIEW;
+  if(location.hash!==h)location.hash=h;   // hashchange 가 applyBundle+setView 수행
+  else if(BUNDLE){applyBundle(BUNDLE);renderAll();paintQS();}
+}
+{const bp=byId("pd-bookPaper"),bl=byId("pd-bookLive");
+ if(bp)bp.addEventListener("click",()=>setBook("paper"));
+ if(bl)bl.addEventListener("click",()=>setBook("live"));}
+BOOK=bookFromHash();
 
 /* ---------- 잠금 화면 ---------- */
 function lockMsg(text,kind){
