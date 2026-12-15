@@ -2512,6 +2512,12 @@ function qsSet(card,role,v){if(!card)return;const n=card.querySelector('[data-ro
 function paintQS(){
   const C=(D&&D.crypto)||{},K=(D&&D.kospi)||{};
   const cc=C.conn||{},kc=K.conn||{};
+  /* 실투자 탭인데 실투자 장부/연결 기록이 아직 없으면, 같은 API 키를 쓰는 모의 장부의
+     실제 연결 기록을 빌려 표시한다(기록이 있을 때만 — 값을 지어내지 않는다). */
+  const paperLed=(BOOK==="live"&&BUNDLE)?((BUNDLE.ledger&&typeof BUNDLE.ledger==="object")?BUNDLE.ledger:BUNDLE):null;
+  const pC=(paperLed&&paperLed.crypto)||{},pK=(paperLed&&paperLed.kospi)||{};
+  const pEx=(pC.conn&&pC.conn.exchange)||null;
+  const pBroker=(pK.conn&&pK.conn.broker)||null;
 
   const card=byId("qsCrypto");
   if(card){
@@ -2530,6 +2536,15 @@ function paintQS(){
       res=cc.feed?("4시간봉 "+cc.feed.bars+"개 · "+(hasBal?`실잔고 ${Number(bal).toFixed(2)} USDT 확인 · 이상 없음`:"시세 정상")):"시세 기록 없음";
       sum=blocked?("진입 차단 · "+(ex.block_why||"사유 미기록")):(ex.dry_run===false?"활성 · 실주문 중 · 손절선·시드 한도 확인":"활성 · 실주문 없이 신호만 기록 중");
       if(cc.balance_error&&!hasBal)sum+=" · 잔고 조회 오류: "+String(cc.balance_error).slice(0,70);
+    }else if(pEx){
+      const bRaw=pEx.balance;
+      const bal=(bRaw&&typeof bRaw==="object")?(bRaw.available??bRaw.wallet??bRaw.margin_balance):bRaw;
+      const hasBal=(bal!==null&&bal!==undefined&&!Number.isNaN(Number(bal)));
+      label=pEx.keys===true?"API 키 확인됨 · 실투자 꺼짐":(pEx.keys===false?"API 키 없음 · 실투자 꺼짐":"연결 기록 있음 · 실투자 꺼짐");
+      st="test";stLbl="꺼짐";mode="실투자 꺼짐";
+      run=kstStamp(pEx.balance_at||pC.written_at);
+      res=hasBal?`모의 장부 기록 · 실잔고 ${Number(bal).toFixed(2)} USDT 확인`:"모의 장부 연결 기록 기준";
+      sum=pEx.keys===true?"같은 API 키로 조회 확인됨 · 실투자 사이클이 돌면 실투자 기록으로 바뀝니다":(pEx.keys===false?"모의 장부 기록상 API 키가 없습니다":"모의 장부에 연결 기록이 있습니다 · 실투자 사이클이 돌면 실투자 기록으로 바뀝니다");
     }else if(C.written_at){label="오렌지X 연결 기록 없음";run=kstStamp(C.written_at);}
     card.setAttribute("data-state",st);
     qsSet(card,"state",stLbl);qsSet(card,"label",label);qsSet(card,"lastRun",run);
@@ -2552,6 +2567,12 @@ function paintQS(){
       run=kq?kstStamp(kq.at||K.written_at||D.updated_at):(kc.feed?(kc.feed.date||"—"):"—");
       res=kq?(`장중 시세 ${kq.ok}/${kq.total}종목 정상 · 주문 0건`):(kc.feed?((kc.feed.source||"KIS 일봉")+" · "+kc.feed.bars+"일 · 기준일 "+(kc.feed.date||"—")):"일봉 기록 없음");
       sum=isLiveOrder?"활성 · 평일 08:50 실주문 대기 · 장중 30분 시세 갱신":"활성 · 모의투자 연결 정상 · 장중 30분 시세 갱신";
+    }else if(pBroker){
+      label=pBroker.keys===true?"API 키 확인됨 · 실투자 꺼짐":(pBroker.keys===false?"API 키 없음 · 실투자 꺼짐":"연결 기록 있음 · 실투자 꺼짐");
+      st="test";stLbl="꺼짐";mode="실투자 꺼짐";
+      run=kstStamp(pK.written_at);
+      res="모의 장부 연결 기록 기준 · "+(pBroker.mode==="real"?"실계좌":"모의투자")+" 모드";
+      sum=pBroker.keys===true?"같은 API 키로 조회 확인됨 · 실투자 사이클이 돌면 실투자 기록으로 바뀝니다":(pBroker.keys===false?"모의 장부 기록상 API 키가 없습니다":"모의 장부에 연결 기록이 있습니다 · 실투자 사이클이 돌면 실투자 기록으로 바뀝니다");
     }else if(K.written_at){label="KIS 연결 기록 없음";run=kstStamp(K.written_at);}
     card2.setAttribute("data-state",st);
     qsSet(card2,"state",stLbl);qsSet(card2,"label",label);qsSet(card2,"lastRun",run);
