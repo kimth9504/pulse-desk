@@ -1757,22 +1757,50 @@ function line(r){const t=(r.ts||"").slice(5,16).replace("T"," ");let k=r.kind,tx
 function renderTape(sel,rows){const el=$(sel);const sig=SRC+rows.length+(rows[rows.length-1]||{}).ts;if(tapeSig[sel]===sig)return;tapeSig[sel]=sig;
  el.innerHTML=rows.slice(-40).map(line).join("")+`<div><span class="t">대기</span> <span class="cursor"></span></div>`;el.scrollTop=el.scrollHeight}
 
-/* ---------- 단기채 스윕(대기자금) 보유 행 — 슬롯과 별개, 없으면 빈 문자열 ---------- */
-function sweepOf(sec){
+/* ---------- 단기채 스윕(대기자금) 상태 행 — 보유 여부와 무관하게 항상 표시 ---------- */
+function sweepRaw(sec){
  if(!sec||typeof sec!=="object")return null;
  let sw=(sec.sweep&&typeof sec.sweep==="object")?sec.sweep:null;
  if(!sw&&Array.isArray(sec.holdings_list))sw=sec.holdings_list.find(h=>h&&h.sweep)||null;
+ if(!sw&&Array.isArray(sec.positions))sw=sec.positions.find(h=>h&&h.sweep)||null;
  if(!sw&&sec.holdings&&typeof sec.holdings==="object")sw=Object.values(sec.holdings).find(h=>h&&h.sweep)||null;
+ return sw;
+}
+function sweepOf(sec){
+ const sw=sweepRaw(sec);
  return (sw&&Number(sw.qty)>0)?sw:null;
 }
-function sweepRow(sec,money){
- const sw=sweepOf(sec);if(!sw)return "";
- const px=(sw.close!=null?sw.close:sw.now);
- const val=(sw.value!=null?sw.value:(px!=null?sw.qty*px:(sw.cost!=null?sw.cost:(sw.avg!=null?sw.qty*sw.avg:null))));
- const pnl=(sw.pnl_pct!=null?sw.pnl_pct:((px!=null&&sw.avg)?(px/sw.avg-1)*100:null));
- const code=sw.code||sw.ticker||sw.symbol||"";
- return `<div class="slotc" style="margin-top:6px"><div class="row"><b style="color:#fff">${esc(sw.name||code)}</b><span class="sub">${esc(code)} · 단기채 스윕(대기자금)</span><b class="${cls(pnl)}">${sgn(pnl)}</b></div>
-  <div class="row sub"><span>${sw.qty}주 @ ${money(sw.avg)}</span><span>현재 ${money(px)}</span><span>평가액 ${money(val)}</span><span>진입 ${esc(sw.entry_date||"")}</span></div></div>`;
+function sweepRow(sec,money,opts){
+ opts=opts||{};
+ const raw=sweepRaw(sec),sw=sweepOf(sec);
+ const name=(raw&&raw.name)||opts.name||"단기채 ETF";
+ const code=(raw&&(raw.code||raw.ticker||raw.symbol))||opts.code||"";
+ const gate=(sec&&sec.gate&&typeof sec.gate==="object")?sec.gate:{};
+ const gateKnown=gate.ok===true||(gate.ok===false&&!gate.pending);
+ const gateTxt=gateKnown?(gate.ok?"게이트 ON":"게이트 OFF"):"게이트 기록 없음";
+ if(sw){
+  const px=(sw.close!=null?sw.close:sw.now);
+  const val=(sw.value!=null?sw.value:(px!=null?sw.qty*px:(sw.cost!=null?sw.cost:(sw.avg!=null?sw.qty*sw.avg:null))));
+  const pnl=(sw.pnl_pct!=null?sw.pnl_pct:((px!=null&&sw.avg)?(px/sw.avg-1)*100:null));
+  const state=gate.ok?"보유 중 · 주식 매수 신호가 오면 팔아서 전환":"보유 중 · 게이트 OFF라 대기자금으로 계속 보유";
+  return `<div class="slotc" style="margin-top:6px"><div class="row"><b style="color:#fff">${esc(name)}</b><span class="sub">${esc(code)} · 단기채 스윕(대기자금)</span><b class="${cls(pnl)}">${sgn(pnl)}</b></div>
+   <div class="row sub"><span>${sw.qty}주 @ ${money(sw.avg)}</span><span>현재 ${money(px)}</span><span>평가액 ${money(val)}</span><span>진입 ${esc(sw.entry_date||"")}</span></div>
+   <div class="sub" style="margin-top:4px">상태 <b class="y">${esc(state)}</b> · ${esc(gateTxt)}</div></div>`;
+ }
+ /* 미보유 — 종목처럼 현재 상황을 보여준다 */
+ const cash=(sec&&sec.cash!=null)?Number(sec.cash):null;
+ const px=raw?(raw.close!=null?raw.close:raw.now):null;
+ const heldN=opts.heldCount,slots=opts.slots||3;
+ let state;
+ if(BOOK==="live")state="미보유 · 실투자에서는 아직 단기채 스윕이 켜지지 않음";
+ else if(!gateKnown)state="미보유 · 장부 기록 대기 — 다음 사이클부터 상태가 채워짐";
+ else if(cash!=null&&opts.buffer!=null&&cash<=opts.buffer)state="미보유 · 남는 현금이 버퍼 이하라 매수 여력 없음";
+ else if(gate.ok===false)state=`미보유 · 게이트 OFF 대기자금 — 다음 사이클(${opts.cycle||""})에 현금으로 단기채 매수 예정`;
+ else if(heldN!=null&&heldN>=slots)state="미보유 · 주식 슬롯이 가득 차 단기채 대기 없음";
+ else state=`미보유 · 게이트 ON이지만 미진입 현금 대기 중 — 매수 신호가 없으면 다음 사이클(${opts.cycle||""})에 단기채 매수 예정`;
+ return `<div class="slotc" style="margin-top:6px"><div class="row"><b style="color:#fff">${esc(name)}</b><span class="sub">${esc(code)} · 단기채 스윕(대기자금)</span><b class="y">미보유</b></div>
+  <div class="row sub"><span>현금 ${money(cash)}</span><span>${esc(gateTxt)}</span>${px!=null?`<span>현재 ${money(px)}</span>`:""}<span>다음 사이클 ${esc(opts.cycle||"—")}</span></div>
+  <div class="sub" style="margin-top:4px">상태 <b class="y">${esc(state)}</b></div></div>`;
 }
 /* ---------- 주식 ---------- */
 function renderKospi(){
@@ -1800,7 +1828,7 @@ function renderKospi(){
    <div class="sub" style="margin-top:4px">EMA50 매도선까지 <b class="${(e50==null?0:e50)>0?"g":"r"}">${sgn(e50)}</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(e50||0)*10))}%;background:${(e50==null?0:e50)>0?"var(--pdg)":"var(--pdr)"}"></i></div>
    <div class="sub" style="margin-top:4px">−8% 손절선까지 <b class="${(stg==null?0:stg)>3?"g":"y"}">${fmt(stg)}%</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(stg||0)/8*100))}%;background:var(--pdy)"></i></div></div>`)}
  $("#slots").innerHTML=sl.join("");
- $("#kSweep").innerHTML=sweepRow(K,won);
+ $("#kSweep").innerHTML=sweepRow(K,won,{name:"KODEX 단기채권",code:"153130",cycle:"평일 08:50 KST",buffer:10000,heldCount:held.length,slots:K.slots||3});
  $("#slNow").innerHTML=`지금: <b class="${held.length?"g":"y"}">${held.length}종목 보유</b> · 빈 슬롯 ${Math.max(0,(K.slots||3)-held.length)} · 게이트 ${g.ok===false?"OFF(신규 매수 금지)":g.ok?"ON":"—"}`;
  // K4 leaderboard
  const tg=K.targets||[];const mx=Math.max(1,...U.map(u=>Math.abs(u.mom_pct||0)));
@@ -1866,7 +1894,7 @@ function renderUs(){
    <div class="sub" style="margin-top:4px">EMA100 매도선까지 <b class="${(e==null?0:e)>0?"g":"r"}">${sgn(e)}</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(e||0)*10))}%;background:${(e==null?0:e)>0?"var(--pdg)":"var(--pdr)"}"></i></div>
    <div class="sub" style="margin-top:4px">−15% 손절선 $${fmt(h2.stop_price)} 까지 <b class="${(stg==null?0:stg)>3?"g":"y"}">${fmt(stg)}%</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(stg||0)/15*100))}%;background:var(--pdy)"></i></div></div>`)}
  $("#uSlots").innerHTML=sl.join("");
- $("#uSweep").innerHTML=sweepRow(U,x=>x==null?"—":"$"+fmt(x));
+ $("#uSweep").innerHTML=sweepRow(U,x=>x==null?"—":"$"+fmt(x),{name:"BIL 초단기채 ETF",code:"BIL",cycle:"평일 23:45 KST",buffer:10,heldCount:held.filter(h=>!h.sweep).length,slots:slots});
  $("#uSlNow").innerHTML=`지금: <b class="${held.length?"g":"y"}">${held.length}종목 보유</b> · 빈 슬롯 ${Math.max(0,slots-held.length)} · 모드 ${esc(U.mode||"—")}`;
  // 순위
  const tg=U.targets||[],mx=Math.max(1,...Uu.map(u=>Math.abs(u.mom_pct||0)));
