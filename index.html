@@ -1581,7 +1581,7 @@ function renderSystem(){
   if(U.mode){
    const st=uk.error?dot("r","오류"):/kis_paper|live/.test(U.mode)?dot("g","KIS 주문"):/kis_idle/.test(U.mode)?dot("y","정규장 전 대기"):dot("y","모의 시뮬레이션");
    rows.push(["미국주식 · KIS 해외","미국 주문·일봉(15종목+SPY)",st,`모드 <b>${esc(U.mode)}</b> · ${esc(uk.session||"")}${uk.funding_note?" · <span class=\"y\">"+esc(uk.funding_note)+"</span>":""}${uk.error?" · <span class=\"r\">"+esc(uk.error)+"</span>":""}`]);
-  }else rows.push(["미국주식 · KIS 해외","미국 주문·일봉",dot("dim","기록 없음"),"다음 미국 사이클(23:45 KST)부터"]);}
+  }else rows.push(["미국주식 · KIS 해외","미국 주문·일봉",dot("dim","기록 없음"),"다음 미국 사이클(화~토 01:30 KST)부터"]);}
  const dr=((C.dry_run!=null?C.dry_run:(K.dry_run!=null?K.dry_run:true)));
  rows.push(["안전 잠금","DRY_RUN=false + LIVE_CONFIRM=YES 둘 다 있어야 실전",dr?dot("g","잠김(모의)"):dot("r","해제 · 실전"),"GitHub 저장소 변수 CRYPTO_DRY_RUN · KIS_DRY_RUN"]);
  rows.push(["최근 오류","주문 거절·차단·손절 등록 실패",errs.length?dot("r",errs.length+"건"):dot("g","0건"),errs.length?esc(errs[errs.length-1].kind+" "+(errs[errs.length-1].symbol||"")+" "+(errs[errs.length-1].error||errs[errs.length-1].why||"")):"journal 최근 60줄 기준"]);
@@ -1664,7 +1664,7 @@ function renderCrypto(){
  // 01 wallet
  const tot=(C.equity||0)+(C.vault||0),chg=C.capital?(tot/C.capital-1)*100:null;
  $("#eq").textContent=fmt(tot);$("#eqSub").innerHTML=`USDT · 기본자본 ${fmt(C.capital,0)} → <span class="${cls(chg)}">${sgn(chg)}</span>`;
- $("#eqRow").innerHTML=`<span>현금 ${fmt(C.cash)}</span><span>증거금 ${fmt(C.margin_used)}</span><span>금고 ${fmt(C.vault)}</span>`;
+ $("#eqRow").innerHTML=seedLine(C,x=>fmt(x)+" USDT",tot)+`<span>현금 ${fmt(C.cash)}</span><span>증거금 ${fmt(C.margin_used)}</span><span>금고 ${fmt(C.vault)}</span><span>단기채 없음(코인 현금 대기)</span>`;
  $("#eqNow").innerHTML=`지금: <b class="${held.length?"c":"y"}">${held.length?"포지션 "+held.length+"개 보유":"보유 없음 · 대기"}</b> — 평가자산 ${fmt(C.equity)}`;
  // 02 gate
  const g=C.gate||{};const gs=g.state||"—";const gc=gs==="UP"?"run":gs==="DOWN"?"alert":"wait";
@@ -1770,6 +1770,16 @@ function sweepOf(sec){
  const sw=sweepRaw(sec);
  return (sw&&Number(sw.qty)>0)?sw:null;
 }
+function seedLine(sec,money,equity){
+ const seed=(sec&&(sec.seed_capital!=null?sec.seed_capital:(sec.capital_krw!=null?sec.capital_krw:(sec.capital_usd!=null?sec.capital_usd:sec.capital))))||null;
+ const eq=(equity!=null?equity:(sec?sec.equity:null));
+ const profit=(sec&&sec.profit!=null)?sec.profit:((seed&&eq!=null)?eq-seed:null);
+ const pct=(sec&&sec.profit_pct!=null)?sec.profit_pct:((seed&&profit!=null)?profit/seed*100:null);
+ const sw=sweepOf(sec);
+ const swTxt=sw?`단기채 ${sw.qty}주 · 평가액 ${money(sw.value!=null?sw.value:(sw.close!=null?sw.qty*sw.close:null))}`:"단기채 미보유";
+ if(!seed)return `<span>시드 기록 없음</span><span>이익률 —</span><span>${swTxt}</span>`;
+ return `<span>시드 ${money(seed)}</span><span>평가 ${money(eq)}</span><span>이익 <b class="${cls(pct)}">${profit==null?"—":(profit>=0?"+":"")+money(profit)} (${sgn(pct)})</b></span><span>${swTxt}</span>`;
+}
 function sweepRow(sec,money,opts){
  opts=opts||{};
  const raw=sweepRaw(sec),sw=sweepOf(sec);
@@ -1808,15 +1818,15 @@ function renderKospi(){
  let held=U.filter(u=>u.held&&!u.sweep);
  if(!held.length)held=(K.holdings_list||[]).filter(h=>h&&!h.sweep).map(h=>{const o={};for(const k in h)o[k]=h[k];o.held=true;return o});
  const g=K.gate||{};
- const cap=(K.capital_krw!=null?K.capital_krw:10000000);
+ const cap=(K.seed_capital!=null?K.seed_capital:K.capital_krw);
  const chg=K.equity?(K.equity/cap-1)*100:null;
  $("#kEq").textContent=K.equity!=null?won(K.equity):(K.cash!=null?won(K.cash):"—");
- $("#kEqSub").innerHTML=`평가자산 · 기준 ${won(cap)} 대비 <span class="${cls(chg)}">${sgn(chg)}</span>`;
- $("#kRow").innerHTML=`<span>현금 ${won(K.cash)}</span><span>보유 ${held.length}/${K.slots||3}</span><span>교체까지 ${K.countdown==null?"—":K.countdown+"거래일"}</span>`;
+ $("#kEqSub").innerHTML=cap?`평가자산 · 시드 ${won(cap)} 대비 <span class="${cls(chg)}">${sgn(chg)}</span>`:"평가자산 · 시드 기록 없음";
+ $("#kRow").innerHTML=seedLine(K,won,K.equity)+`<span>현금 ${won(K.cash)}</span><span>보유 ${held.length}/${K.slots||3}</span><span>교체까지 ${K.countdown==null?"—":K.countdown+"거래일"}</span>`;
  $("#kSt").className="st "+(K.dry_run===false?"alert":"wait");$("#kSt").textContent=K.dry_run===false?"실전":"DRY";
  $("#kNow").innerHTML=`지금: 기준일 <b>${esc(K.date||"—")}</b> · ${K.rebalance?'<b class="g">오늘 교체일</b>':"교체일 아님"} · 보유 <b class="${held.length?"g":"dim"}">${held.length}종목</b>`;
  $("#kgSt").className="st "+(g.ok?"run":g.ok===false?"alert":"off");$("#kgSt").textContent=g.ok?"ON · 매수 허용":g.ok===false?"OFF · 매수 금지":"—";
- $("#kgNow").innerHTML=g.index?`지금: KOSPI <b>${fmt(g.index)}</b> vs EMA200 <b>${fmt(g.ema200)}</b> (${sgn(g.gap_pct)}) → <b class="${g.ok?"g":"r"}">${g.ok?"신규 매수 허용":"신규 매수 금지"}</b>`:`지금: 게이트 기록 없음 — 다음 주식 사이클(평일 08:50)부터`;
+ $("#kgNow").innerHTML=g.index?`지금: KOSPI <b>${fmt(g.index)}</b> vs EMA200 <b>${fmt(g.ema200)}</b> (${sgn(g.gap_pct)}) → <b class="${g.ok?"g":"r"}">${g.ok?"신규 매수 허용":"신규 매수 금지"}</b>`:`지금: 게이트 기록 없음 — 다음 주식 사이클(평일 10:30)부터`;
  // K3 slots
  $("#slSt").className="st "+(held.length?"run":"off");$("#slSt").textContent=`${held.length}/${K.slots||3}`;
  const sl=[];for(let n=0;n<(K.slots||3);n++){const h=held[n];
@@ -1828,7 +1838,7 @@ function renderKospi(){
    <div class="sub" style="margin-top:4px">EMA50 매도선까지 <b class="${(e50==null?0:e50)>0?"g":"r"}">${sgn(e50)}</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(e50||0)*10))}%;background:${(e50==null?0:e50)>0?"var(--pdg)":"var(--pdr)"}"></i></div>
    <div class="sub" style="margin-top:4px">−8% 손절선까지 <b class="${(stg==null?0:stg)>3?"g":"y"}">${fmt(stg)}%</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(stg||0)/8*100))}%;background:var(--pdy)"></i></div></div>`)}
  $("#slots").innerHTML=sl.join("");
- $("#kSweep").innerHTML=sweepRow(K,won,{name:"KODEX 단기채권",code:"153130",cycle:"평일 08:50 KST",buffer:10000,heldCount:held.length,slots:K.slots||3});
+ $("#kSweep").innerHTML=sweepRow(K,won,{name:"KODEX 단기채권",code:"153130",cycle:"평일 10:30 KST",buffer:10000,heldCount:held.length,slots:K.slots||3});
  $("#slNow").innerHTML=`지금: <b class="${held.length?"g":"y"}">${held.length}종목 보유</b> · 빈 슬롯 ${Math.max(0,(K.slots||3)-held.length)} · 게이트 ${g.ok===false?"OFF(신규 매수 금지)":g.ok?"ON":"—"}`;
  // K4 leaderboard
  const tg=K.targets||[];const mx=Math.max(1,...U.map(u=>Math.abs(u.mom_pct||0)));
@@ -1867,21 +1877,21 @@ function drawUs(){
 }
 function renderUs(){
  const U=D.us||{},G=U.gate||{},Uu=U.universe||[],held=U.positions||[];
- const cap=(U.capital_usd!=null?U.capital_usd:10000);
+ const cap=(U.seed_capital!=null?U.seed_capital:U.capital_usd);
  const chg=U.equity!=null&&cap?(U.equity/cap-1)*100:null;
  const MODE={kis_paper:"한투 모의계좌 실주문",paper_sim:"모의 시뮬레이션 (KIS 정규장 전)",
   kis_idle:"KIS 모의계좌 · 정규장 전 대기",live:"실투자",blocked:"실투자 잠김 (시드 400만원 미만)",dry_run:"신호만 (DRY)"};
  const mt=MODE[U.mode]||U.mode||"—";
  $("#uEq").textContent=U.equity!=null?("$"+fmt(U.equity)):"—";
- $("#uEqSub").innerHTML=`평가자산 · 기준 $${fmt(cap,0)} 대비 <span class="${cls(chg)}">${sgn(chg)}</span>`;
+ $("#uEqSub").innerHTML=cap?`평가자산 · 시드 $${fmt(cap,0)} 대비 <span class="${cls(chg)}">${sgn(chg)}</span>`:"평가자산 · 시드 기록 없음";
  const stEl=$("#uSt");stEl.className="st "+(/kis|live/.test(U.mode||"")?"run":"wait");
  stEl.textContent=/kis_paper/.test(U.mode||"")?"KIS 모의":(/live/.test(U.mode||"")?"실투자":(/paper_sim/.test(U.mode||"")?"SIM":"대기"));
- $("#uRow").innerHTML=`<span>현금 $${fmt(U.cash)}</span><span>보유 ${held.length}/${U.slots||3}</span><span>교체까지 ${U.countdown==null?"—":U.countdown+"거래일"}</span>`;
+ $("#uRow").innerHTML=seedLine(U,x=>x==null?"—":"$"+fmt(x),U.equity)+`<span>현금 $${fmt(U.cash)}</span><span>보유 ${held.length}/${U.slots||3}</span><span>교체까지 ${U.countdown==null?"—":U.countdown+"거래일"}</span>`;
  $("#uNow").innerHTML=`지금: <b class="c">${esc(mt)}</b> · 기준일 <b>${esc(U.date||"—")}</b> · 시드 규칙 <b>${U.seed_rule_krw?won(U.seed_rule_krw):"—"}</b>부터 실투자${U.blocked?` · <span class="r">${esc(U.blocked)}</span>`:""}`;
  // 게이트·조건
  const gEl=$("#ugSt");gEl.className="st "+(G.ok?"run":G.ok===false?"alert":"off");
  gEl.textContent=G.ok?"ON · 매수 허용":G.ok===false?"OFF · 매수 금지":"—";
- $("#ugNow").innerHTML=G.close?`지금: SPY <b>${fmt(G.close)}</b> vs EMA200 <b>${fmt(G.ema200)}</b> (${sgn(G.gap_pct)}) → <b class="${G.ok?"g":"r"}">${G.ok?"신규 매수 허용":"신규 매수 금지"}</b>`:`지금: SPY 게이트 기록 없음 — 다음 미국 사이클(23:45 KST)부터`;
+ $("#ugNow").innerHTML=G.close?`지금: SPY <b>${fmt(G.close)}</b> vs EMA200 <b>${fmt(G.ema200)}</b> (${sgn(G.gap_pct)}) → <b class="${G.ok?"g":"r"}">${G.ok?"신규 매수 허용":"신규 매수 금지"}</b>`:`지금: SPY 게이트 기록 없음 — 다음 미국 사이클(화~토 01:30 KST)부터`;
  const C=U.conditions||[];
  $("#uCond").innerHTML=C.length?"<tr><th>조건</th><th>값</th><th>판정</th></tr>"+C.map(c=>`<tr><td>${esc(c.label)}</td><td class="dim">${esc(c.value||"—")}</td><td class="${c.ok?"g":"r"}">${c.ok?"통과":"대기"}</td></tr>`).join(""):"";
  // 슬롯
@@ -1894,7 +1904,7 @@ function renderUs(){
    <div class="sub" style="margin-top:4px">EMA100 매도선까지 <b class="${(e==null?0:e)>0?"g":"r"}">${sgn(e)}</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(e||0)*10))}%;background:${(e==null?0:e)>0?"var(--pdg)":"var(--pdr)"}"></i></div>
    <div class="sub" style="margin-top:4px">−15% 손절선 $${fmt(h2.stop_price)} 까지 <b class="${(stg==null?0:stg)>3?"g":"y"}">${fmt(stg)}%</b></div><div class="bar"><i style="width:${Math.max(3,Math.min(100,(stg||0)/15*100))}%;background:var(--pdy)"></i></div></div>`)}
  $("#uSlots").innerHTML=sl.join("");
- $("#uSweep").innerHTML=sweepRow(U,x=>x==null?"—":"$"+fmt(x),{name:"BIL 초단기채 ETF",code:"BIL",cycle:"평일 23:45 KST",buffer:10,heldCount:held.filter(h=>!h.sweep).length,slots:slots});
+ $("#uSweep").innerHTML=sweepRow(U,x=>x==null?"—":"$"+fmt(x),{name:"BIL 초단기채 ETF",code:"BIL",cycle:"화~토 01:30 KST",buffer:10,heldCount:held.filter(h=>!h.sweep).length,slots:slots});
  $("#uSlNow").innerHTML=`지금: <b class="${held.length?"g":"y"}">${held.length}종목 보유</b> · 빈 슬롯 ${Math.max(0,slots-held.length)} · 모드 ${esc(U.mode||"—")}`;
  // 순위
  const tg=U.targets||[],mx=Math.max(1,...Uu.map(u=>Math.abs(u.mom_pct||0)));
@@ -2625,7 +2635,7 @@ function paintQS(){
     }else if(K.written_at){label="KIS 연결 기록 없음";run=kstStamp(K.written_at);}
     card2.setAttribute("data-state",st);
     qsSet(card2,"state",stLbl);qsSet(card2,"label",label);qsSet(card2,"lastRun",run);
-    qsSet(card2,"statusText",res);qsSet(card2,"summary",sum||"다음 주식 사이클(평일 08:50)부터 기록됩니다");
+    qsSet(card2,"statusText",res);qsSet(card2,"summary",sum||"다음 주식 사이클(평일 10:30)부터 기록됩니다");
     const m=card2.querySelector('[data-role="mode"]');
     if(m){m.textContent=mode;m.classList.toggle("is-live",!!((K.dry_run===false)||(b&&b.dry_run===false)));}
   }
