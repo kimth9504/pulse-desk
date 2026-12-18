@@ -1789,13 +1789,27 @@ function sweepRow(sec,money,opts){
  const gateKnown=gate.ok===true||(gate.ok===false&&!gate.pending);
  const gateTxt=gateKnown?(gate.ok?"게이트 ON":"게이트 OFF"):"게이트 기록 없음";
  if(sw){
-  const px=(sw.close!=null?sw.close:sw.now);
+  const px=(sw.close!=null?sw.close:(sw.now!=null?sw.now:null));
   const val=(sw.value!=null?sw.value:(px!=null?sw.qty*px:(sw.cost!=null?sw.cost:(sw.avg!=null?sw.qty*sw.avg:null))));
-  const pnl=(sw.pnl_pct!=null?sw.pnl_pct:((px!=null&&sw.avg)?(px/sw.avg-1)*100:null));
+  const cost=(sw.cost!=null?sw.cost:(sw.avg!=null?sw.qty*sw.avg:null));
+  const pnlAmt=(sw.pnl!=null?sw.pnl:((val!=null&&cost!=null)?val-cost:null));
+  const pnl=(sw.pnl_pct!=null?sw.pnl_pct:((pnlAmt!=null&&cost)?pnlAmt/cost*100:null));
+  const div=(sw.div_total!=null?sw.div_total:null);
+  const totAmt=(sw.total_pnl!=null?sw.total_pnl:((pnlAmt!=null&&div!=null)?pnlAmt+div:pnlAmt));
+  const totPct=(sw.total_pnl_pct!=null?sw.total_pnl_pct:((totAmt!=null&&cost)?totAmt/cost*100:null));
+  const fee=(sw.fee_total!=null?sw.fee_total:null);
+  const seed=(sec.seed_capital!=null?sec.seed_capital:(sec.capital_krw!=null?sec.capital_krw:sec.capital_usd));
+  const eq=(sec.equity!=null?sec.equity:null);
+  const sProfit=(sec.profit!=null?sec.profit:((seed&&eq!=null)?eq-seed:null));
+  const sPct=(sec.profit_pct!=null?sec.profit_pct:((seed&&sProfit!=null)?sProfit/seed*100:null));
+  const amt=(v)=>v==null?"기록 없음":((v>=0?"+":"")+money(v));
   const state=gate.ok?"보유 중 · 주식 매수 신호가 오면 팔아서 전환":"보유 중 · 게이트 OFF라 대기자금으로 계속 보유";
-  return `<div class="slotc" style="margin-top:6px"><div class="row"><b style="color:#fff">${esc(name)}</b><span class="sub">${esc(code)} · 단기채 스윕(대기자금)</span><b class="${cls(pnl)}">${sgn(pnl)}</b></div>
-   <div class="row sub"><span>${sw.qty}주 @ ${money(sw.avg)}</span><span>현재 ${money(px)}</span><span>평가액 ${money(val)}</span><span>진입 ${esc(sw.entry_date||"")}</span></div>
-   <div class="sub" style="margin-top:4px">상태 <b class="y">${esc(state)}</b> · ${esc(gateTxt)}</div></div>`;
+  return `<div class="slotc" style="margin-top:6px"><div class="row"><b style="color:#fff">${esc(name)}</b><span class="sub">${esc(code)} · 단기채 스윕(대기자금)</span><b class="${cls(totPct)}">${sgn(totPct)}</b></div>
+   <div class="row sub"><span>${sw.qty}주</span><span>진입 평단(수수료 포함) ${money(sw.avg)}</span><span>현재 ${money(px)}</span><span>진입 ${esc(sw.entry_date||"—")}</span></div>
+   <div class="row sub"><span>원가 ${money(cost)}</span><span>평가액 ${money(val)}</span><span>평가이익 <b class="${cls(pnl)}">${amt(pnlAmt)} (${sgn(pnl)})</b></span></div>
+   <div class="row sub"><span>분배금 ${div==null?"기록 없음":amt(div)+(div===0?" (아직 없음)":"")}</span><span>합산이익 <b class="${cls(totPct)}">${amt(totAmt)} (${sgn(totPct)})</b></span><span>수수료·비용 ${fee==null?"기록 없음(평단에 포함)":money(fee)}</span></div>
+   <div class="row sub"><span>총 시드 ${seed==null?"기록 없음":money(seed)}</span><span>현재 평가 ${money(eq)}</span><span>이익 <b class="${cls(sPct)}">${amt(sProfit)} (${sgn(sPct)})</b></span></div>
+   <div class="sub" style="margin-top:4px">상태 <b class="y">${esc(state)}</b> · ${esc(gateTxt)} · 평가이익은 매수 수수료 반영, 매도 수수료 전</div></div>`;
  }
  /* 미보유 — 종목처럼 현재 상황을 보여준다 */
  const cash=(sec&&sec.cash!=null)?Number(sec.cash):null;
