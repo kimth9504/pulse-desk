@@ -1574,7 +1574,7 @@ function renderSystem(){
  else rows.push(["오렌지X 거래소","주문·예약 손절·배율 확인·포지션 대조",dot("dim","기록 없음"),"다음 코인 사이클부터"]);
  rows.push(["거래소 예약 손절","보유 포지션마다 reduce-only 손절 주문",held.length?(stopOk===held.length?dot("g",stopOk+"/"+held.length+" 등록"):dot("r",stopOk+"/"+held.length+" 미등록 있음")):dot("dim","보유 없음"),held.map(s=>s.symbol+" "+(s.position.exch_stop_price?fmt(s.position.exch_stop_price):"—")).join(" · ")||"—"]);
  // KIS
- if(kc.broker){const b=kc.broker;rows.push(["KIS 증권사","국내주식 주문",b.dry_run?dot("y","DRY · 주문 안 나감"):dot("g","실전 주문"),`모드 <b class="${b.mode==="real"?"r":"c"}">${b.mode==="real"?"실계좌":"모의투자"}</b> · API 키 ${b.keys?'<span class="g">있음</span>':'<span class="r">없음</span>'}`]);
+ if(kc.broker){const b=kc.broker;rows.push(["KIS 증권사","국내주식 주문",b.dry_run?dot("y","DRY · 주문 안 나감"):b.mode==="real"?dot("r","실전 주문"):dot("g","모의 주문"),`모드 <b class="${b.mode==="real"?"r":"c"}">${b.mode==="real"?"실계좌":"모의투자"}</b> · API 키 ${b.keys?'<span class="g">있음</span>':'<span class="r">없음</span>'}`]);
   rows.push(["KIS 시세","주식 판단용 일봉",kc.feed?dot("g","수신"):dot("dim","—"),kc.feed?`${esc(kc.feed.source)} · ${kc.feed.bars}일 · 기준일 ${esc(kc.feed.date)}`:"—"]);}
  else rows.push(["KIS 증권사","국내주식 주문·일봉",dot("dim","기록 없음"),"다음 주식 사이클부터"]);
  // 미국주식(한투 해외)
@@ -2636,7 +2636,7 @@ function paintQS(){
       label="한투 "+(b&&b.mode==="real"?"실전":"모의")+" API "+(ok?"연결됨":"키 없음");
       st=ok?"live":"test";
       stLbl=ok?"활성":"대기";
-      const isLiveOrder=(K.dry_run===false)||(b&&b.dry_run===false);
+      const isLiveOrder=!!(b&&b.mode==="real"&&b.dry_run===false);
       mode=(b&&b.mode==="real"?"실계좌":"모의투자")+(isLiveOrder?" · 실주문 ON":" · 시세 정상");
       run=kq?kstStamp(kq.at||K.written_at||D.updated_at):(kc.feed?(kc.feed.date||"—"):"—");
       res=kq?(`장중 시세 ${kq.ok}/${kq.total}종목 정상 · 주문 0건`):(kc.feed?((kc.feed.source||"KIS 일봉")+" · "+kc.feed.bars+"일 · 기준일 "+(kc.feed.date||"—")):"일봉 기록 없음");
