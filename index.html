@@ -1222,7 +1222,7 @@ footer b{color:var(--muted); font-weight:600}
     <div class="grid pd-sysgrid">
       <div class="p s12">
         <div class="h"><span class="no">00</span>SYSTEM · API 연결 상태<span class="st" id="pd-sysSt">—</span></div>
-        <div class="role"><b>역할</b> 시세·거래소·증권사 연결, 실전/모의 잠금, 예약 손절, 최근 오류를 한 줄씩 점검</div>
+        <div class="role"><b>역할</b> 시세·거래소·증권사 연결, 실전/모의 잠금, 예약 손절, 현재 오류를 한 줄씩 점검</div>
         <table id="pd-sysTbl"></table>
         <div class="now" id="pd-sysNow">—</div>
       </div>
@@ -1559,7 +1559,8 @@ function renderSystem(){
  const C=D.crypto||{},K=D.kospi||{},cc=C.conn||{},kc=K.conn||{};
  const tape=D.tape||[];
  const latestOkBal=Math.max(Date.parse(cc.balance_ok_at||(cc.exchange&&cc.exchange.balance_at)||"")||0,tape.reduce((m,r)=>r.kind==="balance_view"?Math.max(m,Date.parse(r.ts)||0):m,0));
- const errs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&(Date.parse(r.ts)||0)<latestOkBal));
+ const legacyErrs=tape.filter(r=>(ERRK.includes(r.kind)||/_error$/.test(r.kind||""))&&!(r.kind==="balance_error"&&latestOkBal&&(Date.parse(r.ts)||0)<latestOkBal));
+ const errs=Array.isArray(D.active_errors)?D.active_errors:legacyErrs;
  const held=(C.symbols||[]).filter(s=>s.position);const stopOk=held.filter(s=>s.position.exch_stop_id).length;
  const dot=(c,t)=>`<span class="${c}">● ${t}</span>`;
  const rows=[];
@@ -1584,11 +1585,11 @@ function renderSystem(){
   }else rows.push(["미국주식 · KIS 해외","미국 주문·일봉",dot("dim","기록 없음"),"다음 미국 사이클(화~토 01:30 KST)부터"]);}
  const dr=((C.dry_run!=null?C.dry_run:(K.dry_run!=null?K.dry_run:true)));
  rows.push(["안전 잠금","DRY_RUN=false + LIVE_CONFIRM=YES 둘 다 있어야 실전",dr?dot("g","잠김(모의)"):dot("r","해제 · 실전"),"GitHub 저장소 변수 CRYPTO_DRY_RUN · KIS_DRY_RUN"]);
- rows.push(["최근 오류","주문 거절·차단·손절 등록 실패",errs.length?dot("r",errs.length+"건"):dot("g","0건"),errs.length?esc(errs[errs.length-1].kind+" "+(errs[errs.length-1].symbol||"")+" "+(errs[errs.length-1].error||errs[errs.length-1].why||"")):"journal 최근 60줄 기준"]);
+ rows.push(["현재 오류","주문 거절·차단·손절 등록 실패",errs.length?dot("r",errs.length+"건"):dot("g","0건"),errs.length?esc(errs[errs.length-1].kind+" "+(errs[errs.length-1].symbol||errs[errs.length-1].code||"")+" "+(errs[errs.length-1].error||errs[errs.length-1].why||"")):"해결된 오류는 제외"]);
  rows.push(["마지막 실행","코인 4시간(KST 01·05·09·13·17·21시 05분) · 주식 평일 08:50",C.written_at||K.written_at?dot("g","기록됨"):dot("dim","—"),`코인 ${SRC==="demo"?"데모":ago(C.written_at||D.updated_at)} · 주식 ${SRC==="demo"?"데모":ago(K.written_at)}`]);
  $("#sysTbl").innerHTML="<tr><th>구성요소</th><th>역할</th><th>상태</th><th>상세</th></tr>"+rows.map(r=>`<tr><td style="color:#fff">${r[0]}</td><td class="dim">${r[1]}</td><td style="white-space:nowrap">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
  const bad=rows.filter(r=>/class="r"/.test(r[2])).length;
- $("#sysNow").innerHTML=`지금: <b class="${bad?"r":"g"}">${bad?"점검 "+bad+"건":"연결 정상"}</b> · 보유 ${held.length}포지션 · 예약손절 ${held.length?stopOk+"/"+held.length:"—"} · 최근 오류 ${errs.length}건${SRC==="demo"?" · <span class=\"y\">예시(합성) 데이터</span>":""}`;
+ $("#sysNow").innerHTML=`지금: <b class="${bad?"r":"g"}">${bad?"점검 "+bad+"건":"연결 정상"}</b> · 보유 ${held.length}포지션 · 예약손절 ${held.length?stopOk+"/"+held.length:"—"} · 현재 오류 ${errs.length}건${SRC==="demo"?" · <span class=\"y\">예시(합성) 데이터</span>":""}`;
  const s=$("#sysSt");s.className="st "+(bad?"alert":"run");s.textContent=bad?`점검 ${bad}건`:"정상";
 }
 
