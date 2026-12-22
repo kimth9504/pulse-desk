@@ -2030,11 +2030,11 @@ const ACT_CLASS={"진입":"entry","불타기":"add","청산":"exit","손절":"st
 function tNum(x){if(x===null||x===undefined||x==="")return null;const n=Number(x);return isNaN(n)?null:n}
 function tQty(x,m){
   const n=tNum(x);if(n===null)return "—";
-  if(m==="stock")return fmt(Math.round(n),0);
+  if(m==="stock"||m==="us")return fmt(Math.round(n),0);
   const s=Math.abs(n)>=1?n.toFixed(4):n.toFixed(6);
   return s.replace(/0+$/,"").replace(/\.$/,"");
 }
-function tPrice(x,m){const n=tNum(x);if(n===null)return "—";if(m==="stock")return fmt(Math.round(n),0);return fmt(n,n>=100?2:4)}
+function tPrice(x,m){const n=tNum(x);if(n===null)return "—";if(m==="stock")return fmt(Math.round(n),0);if(m==="us")return fmt(n,2);return fmt(n,n>=100?2:4)}
 function tFee(x,m){const n=tNum(x);if(n===null)return '<span class="dim">—</span>';return m==="stock"?fmt(Math.round(n),0):fmt(n,2)}
 function tPnl(x,m,pc){
   const n=tNum(x);if(n===null)return '<span class="dim">—</span>';
@@ -2129,6 +2129,7 @@ function renderLedger(){
       (side?' <span class="u">'+side+'</span>':"")+'</span>';
     let note=esc(t.note||"");
     if(t.dry_run)note+='<span class="lk-dry">DRY</span>';
+    if(t.exec==="paper_sim")note+='<span class="lk-dry">SIM</span>';
     return '<tr>'+
       '<td data-l="일시" class="dim">'+esc(tWhen(t.ts))+'</td>'+
       '<td data-l="시장"><span class="mkline"><span class="lk-mk '+m+'">'+(m==="stock"?"국내":m==="us"?"미국":"코인")+'</span><span class="u">'+unit+'</span></span></td>'+
