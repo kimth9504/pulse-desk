@@ -1176,6 +1176,7 @@ footer b{color:var(--muted); font-weight:600}
     <div class="pdbar">
       <div class="seg tabs" role="group" aria-label="시장 화면">
         <button id="pd-tabCrypto" type="button" aria-pressed="true">코인</button>
+        <button id="pd-tabScalp" type="button" aria-pressed="false">코인 단타</button>
         <button id="pd-tabKospi" type="button" aria-pressed="false">국내주식</button>
         <button id="pd-tabUs" type="button" aria-pressed="false">미국주식</button>
         <button id="pd-tabAi" type="button" aria-pressed="false">AI 점수판</button>
@@ -1352,6 +1353,28 @@ footer b{color:var(--muted); font-weight:600}
       </div>
     </div>
 
+    <!-- ============ 코인 단타 모의 (OBV·EMA · scalp_bot.py) ============ -->
+    <div id="pd-viewScalp" hidden>
+      <div class="grid">
+        <div class="p s4">
+          <div class="h"><span class="no">S1</span>SCALP PAPER · 단타 모의 자산<span class="st" id="pd-scSt">—</span></div>
+          <div class="role"><b>역할</b> 기존 코인 추세 봇과 분리된 모의 장부 (주문 기능 없음)</div>
+          <div class="big" id="pd-scEq">—</div><div class="sub" id="pd-scSub">—</div>
+          <canvas id="pd-cScalp" height="90"></canvas>
+          <div class="now" id="pd-scNow">—</div>
+        </div>
+        <div class="p s8">
+          <div class="h"><span class="no">S2</span>POSITIONS · OBV / EMA 보유</div>
+          <div class="role"><b>역할</b> 4시간봉 신호가 바뀔 때 진입 · 손절 -5% · 익절 +5%(1/3)·+40%(절반) · 이후 12% 추적</div>
+          <div id="pd-scPos"></div>
+        </div>
+        <div class="p s12">
+          <div class="h"><span class="no">S3</span>TRADES · 최근 청산</div>
+          <div style="overflow:auto"><table id="pd-scTr"></table></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ============ 미국주식 ============ -->
     <div id="pd-viewUs" hidden>
       <div class="grid">
@@ -1510,22 +1533,24 @@ function normalize(d){
 /* ---------- 해시 라우팅 (#live/crypto · #live/kospi) ---------- */
 function mktFromHash(){
   const seg=(location.hash||"").replace(/^#/,"").split("/");
-  return seg[1]==="us"?"us":(seg[1]==="kospi"?"kospi":(seg[1]==="ai"?"ai":"crypto"));
+  return seg[1]==="us"?"us":(seg[1]==="kospi"?"kospi":(seg[1]==="ai"?"ai":(seg[1]==="scalp"?"scalp":"crypto")));
 }
 function bookFromHash(){
   const seg=(location.hash||"").replace(/^#/,"").split("/");
   return seg[0]==="live"?"live":"paper";
 }
 function setView(v){
-  VIEW=v;const k=(v==="kospi"),u=(v==="us"),a=(v==="ai");
-  $("#viewCrypto").hidden=k||u||a;$("#viewKospi").hidden=!k;$("#viewUs").hidden=!u;$("#viewAi").hidden=!a;
-  $("#tabCrypto").setAttribute("aria-pressed",String(!k&&!u&&!a));
+  VIEW=v;const k=(v==="kospi"),u=(v==="us"),a=(v==="ai"),s=(v==="scalp");
+  $("#viewCrypto").hidden=k||u||a||s;$("#viewScalp").hidden=!s;$("#viewKospi").hidden=!k;$("#viewUs").hidden=!u;$("#viewAi").hidden=!a;
+  $("#tabCrypto").setAttribute("aria-pressed",String(!k&&!u&&!a&&!s));
+  $("#tabScalp").setAttribute("aria-pressed",String(s));
   $("#tabKospi").setAttribute("aria-pressed",String(k));
   $("#tabUs").setAttribute("aria-pressed",String(u));
   $("#tabAi").setAttribute("aria-pressed",String(a));
   renderAll();
 }
 $("#tabCrypto").addEventListener("click",()=>{const h="#"+BOOK+"/crypto";if(location.hash!==h)location.hash=h});
+$("#tabScalp").addEventListener("click",()=>{const h="#"+BOOK+"/scalp";if(location.hash!==h)location.hash=h});
 $("#tabKospi").addEventListener("click",()=>{const h="#"+BOOK+"/kospi";if(location.hash!==h)location.hash=h});
 $("#tabUs").addEventListener("click",()=>{const h="#"+BOOK+"/us";if(location.hash!==h)location.hash=h});
 $("#tabAi").addEventListener("click",()=>{const h="#"+BOOK+"/ai";if(location.hash!==h)location.hash=h});
@@ -1687,7 +1712,7 @@ function renderCrypto(){
  const tfSel=$("#tfSel");
  if(tfSel)tfSel.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.tf===TF));
   if(b.dataset.bound)return;b.dataset.bound="1";
-  b.addEventListener("click",()=>{TF=b.dataset.tf;renderAll();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai")drawCrypto()})});
+  b.addEventListener("click",()=>{TF=b.dataset.tf;renderAll();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai"&&VIEW!=="scalp")drawCrypto()})});
  const lg=$("#tapeLegend");if(lg)lg.style.display=TF==="4h"?"":"none";
  const spT=sparkOf(S,TF);
  const tfNote=S?(!spT?` · <b class="y">${TF_UNIT[TF]} 기록 없음</b>`:(()=>{const c=spT.close,a=c.length,f=c[0],l=c[a-1];
@@ -2152,7 +2177,28 @@ function renderLedger(){
   });
 });
 
-function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();renderAi();fitSoon();}
+/* ---------- 코인 단타 모의 — ledger.scalp (모의 장부 전용이라 실투자 장부를 볼 때도 같은 값) ---------- */
+function renderScalp(){
+ if(VIEW!=="scalp")return;
+ const L=(BUNDLE&&BUNDLE.ledger)||D||{},S=(L.scalp&&typeof L.scalp==="object")?L.scalp:null;
+ $("#scSt").className="st "+(S?(S.halt?"alert":"run"):"off");$("#scSt").textContent=S?(S.halt?"진입 중단":"모의 중"):"기록 없음";
+ const o=cv("cScalp"),x=o.x;hgrid(x,o.w,o.h);
+ if(!S){$("#scEq").textContent="—";$("#scSub").textContent="다음 장부 게시부터 표시됩니다";$("#scNow").textContent="—";$("#scPos").innerHTML='<div class="empty">기록 없음</div>';$("#scTr").innerHTML='<tr><td><div class="empty">기록 없음</div></td></tr>';return}
+ $("#scEq").textContent=fmt(S.equity)+" USDT";
+ $("#scSub").innerHTML=`시드 ${fmt(S.seed)} · <span class="${cls(S.pnl_pct)}">${sgn(S.pnl_pct)}</span> · 최대낙폭 ${fmt(S.mdd_pct)}% · 거래 ${S.trades}건 · 승률 ${S.trades?Math.round(S.wins/S.trades*100)+"%":"—"}`;
+ $("#scNow").innerHTML=S.halt?`<b class="r">신규 진입 중단</b> ${esc(S.halt)}`:`비용 ${fmt(S.fees)} · 펀딩(가정) ${fmt(S.funding)} · 마지막 실행 ${ago(S.last_run)}`;
+ const dir=d=>d===1?"롱":d===-1?"숏":"미정";
+ $("#scPos").innerHTML=Object.entries(S.sleeves||{}).map(([k,v])=>{const p=v.pos;
+  return p?`<div class="tk ${p.dir===1?"long":"short"}"><div class="row"><b style="color:#fff">${esc(k)} · BTC ${dir(p.dir)} ${fmt(S.lev,0)}x</b><b class="${cls(v.upnl)}">${v.upnl>0?"+":""}${fmt(v.upnl)} USDT</b></div>
+  <div class="gr"><div>진입가<b>${fmt(p.entry,1)}</b></div><div>현재가<b>${fmt(S.price,1)}</b></div><div>손절선<b>${fmt(p.stop,1)}</b></div><div>수량<b>${p.qty} / ${p.qty0}</b></div><div>1차 +5%<b>${p.tp1?"완료":fmt(p.entry*(1+p.dir*.05),1)}</b></div><div>2차 +40%<b>${p.tp2?"완료":fmt(p.entry*(1+p.dir*.4),1)}</b></div></div></div>`
+  :`<div class="tk"><b style="color:#fff">${esc(k)}</b> <span class="dim">보유 없음 · 현재 방향 ${dir(v.sign)} · 다음 전환을 기다림</span></div>`}).join("");
+ const R=(S.recent||[]).slice().reverse();
+ $("#scTr").innerHTML=R.length?"<tr><th>시각(KST)</th><th>전략</th><th>방향</th><th>진입 → 청산</th><th>손익</th><th>이유</th></tr>"+R.map(t=>`<tr><td>${new Date(t.ts*1e3+9*36e5).toISOString().slice(5,16).replace("T"," ")}</td><td>${esc(t.sleeve)}</td><td>${t.side==="short"?"숏":"롱"}</td><td>${fmt(t.entry,1)} → ${fmt(t.price,1)}</td><td class="${cls(t.net)}">${t.net>0?"+":""}${fmt(t.net)}</td><td class="dim">${t.tp1?"1차 익절 후 ":""}${esc(t.why)}</td></tr>`).join(""):'<tr><td><div class="empty">아직 청산 없음</div></td></tr>';
+ const v=(S.curve||[]).map(q=>q[1]);
+ if(v.length>1){const a=Math.min(...v,S.seed),b=Math.max(...v,S.seed),Y=q=>o.h-6-(q-a)/((b-a)||1)*(o.h-12),X=i=>i/(v.length-1)*o.w;hline(x,o.w,Y(S.seed),COL.d,"",[3,3]);path(x,v,X,Y,COL.g,1.6)}
+}
+
+function renderAll(){if(!D)return;renderSystem();renderLedger();renderCrypto();renderKospi();renderUs();renderAi();renderScalp();fitSoon();}
 
 /* ---------- PC 전용: 차트가 패널의 남는 높이를 채우도록 높이를 맞춘다(그리기 로직은 그대로) ---------- */
 const FIT_IDS=["pd-cEq","pd-cGate","pd-cTape","pd-cOrb","pd-cVault","pd-kChart","pd-uChart"];
@@ -2185,7 +2231,7 @@ function onScreen(){const p=$("#p-0");return !!(p&&p.classList.contains("on"));}
 function loop(ts){
   if(document.hidden||!onScreen()){RUNNING=false;return}
   if(ts-LASTT>450){LASTT=ts;tick()}
-  if(ts-LASTD>33){LASTD=ts;T++;drawHb();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai")drawCrypto()}
+  if(ts-LASTD>33){LASTD=ts;T++;drawHb();if(VIEW==="us")drawUs();else if(VIEW==="kospi")drawKospi();else if(VIEW!=="ai"&&VIEW!=="scalp")drawCrypto()}
   RAF=requestAnimationFrame(loop);
 }
 function startLoop(){
@@ -2696,7 +2742,7 @@ async function unlock(pass,remember){
     byId("lock").hidden=true;
     byId("app").hidden=false;
     applyBundle(payload);
-    if(VIEW==="kospi")drawKospi(); else if(VIEW!=="ai")drawCrypto();
+    if(VIEW==="kospi")drawKospi(); else if(VIEW!=="ai"&&VIEW!=="scalp")drawCrypto();
     startLoop();
     return true;
   }catch(e){
